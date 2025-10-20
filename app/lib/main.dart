@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
+import 'pages/stat.dart';
+import 'pages/controle.dart';
+import 'pages/trajet.dart';
+import 'pages/entretien.dart';
+import 'pages/tutoriels.dart';
+import 'pages/sav.dart';
+//import 'package:http/http.dart' as http;
+//import 'dart:convert';
 
 void main() {
   runApp(const MyApp());
@@ -12,12 +18,102 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context){
     return MaterialApp(
-      title: 'Flutter + Node.js',
-      home: CalculPage(),
+      title: 'Exemple Rubans Flutter',
+      home: MainNavigation(),
+      debugShowCheckedModeBanner: false,
     );
   }
 }
 
+class MainNavigation extends StatefulWidget {
+  const MainNavigation({super.key});
+
+  @override
+  State<MainNavigation> createState() => _MainNavigationState();
+}
+
+class _MainNavigationState extends State<MainNavigation> {
+  int _indexPage = 0;
+
+  final List<Widget> _pages = const [
+    StatPage(),
+    ControlePage(),
+    TrajetPage(),
+    EntretienPage(),
+    TutorielsPage(),
+    SavPage(),
+  ];
+
+  void _onBottomTap(int index) {
+    setState(() {
+      _indexPage = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context){
+    return Scaffold(
+      //ruban haut
+      appBar: AppBar(
+        backgroundColor: Colors.blueAccent,
+        title: const Text('App Roller à Assistance Électrique'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.home),
+            tooltip: 'Acceuil',
+            onPressed: () {
+              setState(() {
+                _indexPage = 0;
+              });
+            }
+          ),
+          IconButton(
+            icon: const Icon(Icons.support_agent),
+            tooltip: 'SAV',
+            onPressed: () {
+              setState(() {
+                _indexPage = 5;
+              });
+            },
+          ),
+        ],
+        leading:  IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Retour',
+          onPressed: () {
+            if (Navigator.canPop(context)){
+              Navigator.pop(context);
+            }
+            else {
+              setState(() {
+                _indexPage = 0;
+              });
+            }
+          },
+        ),
+      ),
+
+      body: _pages[_indexPage],
+
+      //ruban bas
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _indexPage,
+        onTap: _onBottomTap,
+        selectedItemColor: Colors.blueAccent,
+        unselectedItemColor: Colors.grey,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.speed), label: "Stat"),
+          BottomNavigationBarItem(icon: Icon(Icons.phone), label: "Contrôle"),
+          BottomNavigationBarItem(icon: Icon(Icons.map), label: "Trajet"),
+          BottomNavigationBarItem(icon: Icon(Icons.settings), label: "Entretien"),
+          BottomNavigationBarItem(icon: Icon(Icons.book), label: "Tutoriels"),
+        ],
+      ),
+    );
+  }
+}
+
+/*
 class CalculPage extends StatefulWidget{
   const CalculPage({super.key});
 
@@ -62,4 +158,4 @@ class _CalculPageState extends State<CalculPage>{
       ),
     );
   }
-}
+}*/
