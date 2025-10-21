@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Roller à Assistance Électrique
 
 ## Application
@@ -41,3 +42,8 @@
 - Capteur Girscopique et Frein Moteur :
 
 - Communication Bluetooth :
+=======
+# app
+
+A new Flutter project.
+>>>>>>> af831f2 (Ajout mainpage + UI)
