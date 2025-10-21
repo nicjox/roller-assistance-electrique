@@ -12,10 +12,10 @@ class FrostedGlassCard extends StatelessWidget {
   const FrostedGlassCard({
     super.key,
     this.child,
-    this.borderRadius = 20.0,
-    this.blurSigma = 20.0,
+    this.borderRadius = 25.0,
+    this.blurSigma = 70.0,
     this.padding = const EdgeInsets.all(16.0),
-    this.backgroundOpacity = 0.2,
+    this.backgroundOpacity = 0.3,
   });
 
   @override
@@ -26,8 +26,8 @@ class FrostedGlassCard extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color.fromARGB(255, 66, 66, 66).withOpacity(backgroundOpacity),
-            border: Border.all(color: const Color.fromARGB(255, 42, 0, 83).withOpacity(0.3)),
+            color: const Color.fromARGB(135, 47, 56, 78).withValues(alpha: backgroundOpacity),
+            border: Border.all(color: const Color.fromARGB(255, 107, 106, 119).withValues(alpha: 0.3)),
             borderRadius: BorderRadius.circular(borderRadius),
           ),
           padding: padding,
@@ -52,6 +52,7 @@ class _StatPageState extends State<StatPage> {
   var status = false;
   var vitesse_moyenne = 11.3;
   var vitesse_maximale = 15.8;
+  var vitesseActuelle = 12.0;
 
   @override
   void initState() {
@@ -65,9 +66,9 @@ class _StatPageState extends State<StatPage> {
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Color.fromARGB(255, 0, 0, 0),
-            Color.fromARGB(119, 79, 73, 164),
-            Color.fromARGB(255, 0, 0, 0),
+            Color.fromARGB(255, 2, 1, 3),
+            Color.fromARGB(255, 52, 34, 126),
+            Color.fromARGB(255, 12, 7, 16),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -88,10 +89,113 @@ class _StatPageState extends State<StatPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Statistiques', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
-                    const SizedBox(height: 16),
-                    Text('Vitesse moyenne: $vitesse_moyenne km/h', style: const TextStyle(color: Colors.white70)),
-                    Text('Vitesse maximale: $vitesse_maximale km/h', style: const TextStyle(color: Colors.white70)),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      height: 150,
+                      child: Stack(
+                        children: [
+                          // Icône vitesse en haut centré
+                          Align(
+                            alignment: Alignment.topCenter,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 0),
+                              child: Icon(
+                                Icons.speed_outlined,
+                                color: Colors.white70,
+                                size: 40,
+                              ),
+                            ),
+                          ),
+                          // Vitesse actuelle au centre
+                          Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  vitesseActuelle.toStringAsFixed(1),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 48,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 1.0,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                const Text(
+                                  'km/h',
+                                  style: TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // Vitesse moyenne en bas à gauche
+                          Align(
+                            alignment: Alignment.bottomLeft,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('Moy', style: TextStyle(color: Colors.white70)),
+                                const SizedBox(height: 2),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                                  textBaseline: TextBaseline.alphabetic,
+                                  children: [
+                                    Text(
+                                      vitesse_moyenne.toStringAsFixed(1),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.8,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          // Vitesse max en bas à droite
+                          Align(
+                            alignment: Alignment.bottomRight,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                const Text('Max', style: TextStyle(color: Colors.white70)),
+                                const SizedBox(height: 2),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                                  textBaseline: TextBaseline.alphabetic,
+                                  children: [
+                                    Text(
+                                      vitesse_maximale.toStringAsFixed(1),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.8,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               );
@@ -100,7 +204,7 @@ class _StatPageState extends State<StatPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Status', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+                    const Text('Statut', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
                     const SizedBox(height: 8),
                     if (status)
                       Text('Connecté', style: TextStyle(color: Colors.greenAccent.shade400, fontWeight: FontWeight.bold))
@@ -113,10 +217,35 @@ class _StatPageState extends State<StatPage> {
               return FrostedGlassCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Text('Distance', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
-                    SizedBox(height: 8),
-                    // Affichage simple; si besoin, formatter avec intl
+                  children: [
+                    const Text('Distance', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
+                          distance.toStringAsFixed(1),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.0,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'km',
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               );
@@ -146,17 +275,6 @@ class _StatPageState extends State<StatPage> {
                     ),
                     const SizedBox(height: 8),
                     LinearProgressIndicator(value: right_battery / 100, backgroundColor: Colors.white24, color: Colors.lightGreenAccent),
-                  ],
-                ),
-              );
-            case 4:
-              return FrostedGlassCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Distance', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
-                    const SizedBox(height: 8),
-                    Text('$distance km', style: const TextStyle(fontSize: 16, color: Colors.white70)),
                   ],
                 ),
               );
