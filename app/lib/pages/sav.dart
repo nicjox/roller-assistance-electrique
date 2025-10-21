@@ -5,11 +5,12 @@ class SavPage extends StatelessWidget{
 
   @override
   Widget build(BuildContext context){
-    return const Center(
-      child: Text(
-        "Page du sav",
-        style: TextStyle(fontSize: 24),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("SAV"),
+        backgroundColor: Colors.blueAccent,
       ),
+      body: const Center(child: Text("Page SAV", style: TextStyle(fontSize: 24)),),
     );
   }
 }

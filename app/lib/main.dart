@@ -34,6 +34,7 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int _indexPage = 0;
+  int _lastPage = 0;
 
   final List<Widget> _pages = const [
     StatPage(),
@@ -46,6 +47,7 @@ class _MainNavigationState extends State<MainNavigation> {
 
   void _onBottomTap(int index) {
     setState(() {
+      _lastPage = _indexPage;
       _indexPage = index;
     });
   }
@@ -71,9 +73,10 @@ class _MainNavigationState extends State<MainNavigation> {
             icon: const Icon(Icons.support_agent),
             tooltip: 'SAV',
             onPressed: () {
-              setState(() {
-                _indexPage = 5;
-              });
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SavPage()),
+              );
             },
           ),
         ],
@@ -81,12 +84,9 @@ class _MainNavigationState extends State<MainNavigation> {
           icon: const Icon(Icons.arrow_back),
           tooltip: 'Retour',
           onPressed: () {
-            if (Navigator.canPop(context)){
-              Navigator.pop(context);
-            }
-            else {
+            if (_indexPage != _lastPage){
               setState(() {
-                _indexPage = 0;
+                _indexPage = _lastPage;
               });
             }
           },
