@@ -18,8 +18,16 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context){
     return MaterialApp(
-      title: 'Exemple Rubans Flutter',
-      home: MainNavigation(),
+      title: 'Smart roller',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.red),
+        useMaterial3: true,
+      ),
+      darkTheme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.red, brightness: Brightness.dark),
+        useMaterial3: true,
+      ),
+      home: const MainNavigation(),
       debugShowCheckedModeBanner: false,
     );
   }
@@ -57,12 +65,16 @@ class _MainNavigationState extends State<MainNavigation> {
     return Scaffold(
       //ruban haut
       appBar: AppBar(
-        backgroundColor: Colors.blueAccent,
-        title: const Text('App Roller à Assistance Électrique'),
+        backgroundColor: const Color.fromARGB(255, 16, 23, 44),
+        surfaceTintColor: Colors.white,
+        foregroundColor: Colors.white,
+        centerTitle: true,
+        title: const Text('Smart roller', style: TextStyle(fontSize: 16)),
+        actionsIconTheme: const IconThemeData(color: Colors.white, size: 22),
         actions: [
           IconButton(
-            icon: const Icon(Icons.home),
-            tooltip: 'Acceuil',
+            icon: const Icon(Icons.home_outlined),
+            tooltip: 'Accueil',
             onPressed: () {
               setState(() {
                 _indexPage = 0;
@@ -97,16 +109,18 @@ class _MainNavigationState extends State<MainNavigation> {
 
       //ruban bas
       bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
         currentIndex: _indexPage,
         onTap: _onBottomTap,
-        selectedItemColor: Colors.blueAccent,
+        selectedItemColor: const Color.fromARGB(255, 130, 127, 250),
         unselectedItemColor: Colors.grey,
+        backgroundColor: const Color.fromARGB(255, 16, 23, 44),
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.speed), label: "Stat"),
-          BottomNavigationBarItem(icon: Icon(Icons.phone), label: "Contrôle"),
-          BottomNavigationBarItem(icon: Icon(Icons.map), label: "Trajet"),
-          BottomNavigationBarItem(icon: Icon(Icons.settings), label: "Entretien"),
-          BottomNavigationBarItem(icon: Icon(Icons.book), label: "Tutoriels"),
+          BottomNavigationBarItem(icon: Icon(Icons.speed_outlined), label: 'Dashboard'),
+          BottomNavigationBarItem(icon: Icon(Icons.control_camera_outlined), label: 'Commandes'),
+          BottomNavigationBarItem(icon: Icon(Icons.route_outlined), label: 'Trajet'),
+          BottomNavigationBarItem(icon: Icon(Icons.home_repair_service_outlined), label: 'Entretien'),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Apprentissage'),
         ],
       ),
     );
