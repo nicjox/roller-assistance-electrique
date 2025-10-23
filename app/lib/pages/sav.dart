@@ -1,6 +1,5 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 class FrostedGlassCard extends StatelessWidget {
   final Widget? child;
@@ -173,7 +172,7 @@ class _SavPageState extends State<SavPage> {
                           ),
                           child: ElevatedButton(
                             onPressed: () {
-                              // Action de contact
+                              // Action de contact à ajouter
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.transparent,

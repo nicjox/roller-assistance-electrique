@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'pages/stat.dart';
-import 'pages/controle.dart';
+//import 'pages/controle.dart';
 import 'pages/trajet.dart';
 import 'pages/entretien.dart';
 import 'pages/tutoriels.dart';
@@ -47,7 +47,7 @@ class _MainNavigationState extends State<MainNavigation> {
 
   final List<Widget> _pages = const [
     StatPage(),
-    ControlePage(),
+    //ControlePage(),
     TrajetPage(),
     EntretienPage(),
     TutorielsPage(),
@@ -118,7 +118,7 @@ class _MainNavigationState extends State<MainNavigation> {
         backgroundColor: const Color.fromARGB(255, 16, 23, 44),
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.speed_outlined), label: 'Dashboard'),
-          BottomNavigationBarItem(icon: Icon(Icons.control_camera_outlined), label: 'Commandes'),
+          //BottomNavigationBarItem(icon: Icon(Icons.control_camera_outlined), label: 'Commandes'),
           BottomNavigationBarItem(icon: Icon(Icons.route_outlined), label: 'Trajet'),
           BottomNavigationBarItem(icon: Icon(Icons.home_repair_service_outlined), label: 'Entretien'),
           BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Apprentissage'),
