@@ -637,7 +637,7 @@ class _TutorielsPageState extends State<TutorielsPage>{
                 ],
               ),
             );
-          }).toList(),
+          }),
           
           const SizedBox(height: 16),
           

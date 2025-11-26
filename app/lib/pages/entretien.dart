@@ -277,7 +277,7 @@ class _EntretienPageState extends State<EntretienPage> {
                       conseil['fait'],
                       index,
                     );
-                  }).toList(),
+                  }),
                 ],
               ),
             ),
