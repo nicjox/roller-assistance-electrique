@@ -5,6 +5,7 @@ import 'pages/trajet.dart';
 import 'pages/entretien.dart';
 import 'pages/tutoriels.dart';
 import 'pages/sav.dart';
+import 'pages/bluetooth_scan.dart';
 //import 'package:http/http.dart' as http;
 //import 'dart:convert';
 
@@ -81,6 +82,16 @@ class _MainNavigationState extends State<MainNavigation> {
                 _indexPage = 0;
               });
             }
+          ),
+          IconButton(
+            icon: const Icon(Icons.bluetooth),
+            tooltip: 'Bluetooth',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const BluetoothScanPage()),
+              );
+            },
           ),
           IconButton(
             icon: const Icon(Icons.support_agent),

@@ -1,0 +1,9 @@
+# Backend dependencies
+backend/node_modules/
+
+# Backend local secrets
+backend/.env
+backend/.env.*
+
+# Editor files
+.vscode/

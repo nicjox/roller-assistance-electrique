@@ -44,7 +44,11 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# API Keys - IMPORTANT: Ne jamais commiter les clés API
-lib/config/api_config.dart
-android/app/src/main/AndroidManifest.xml
-ios/Runner/Info.plist
+# Secrets / fichiers locaux
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# Si tu utilises une config locale non versionnée, garde ce pattern
+lib/config/api_config.local.dart
