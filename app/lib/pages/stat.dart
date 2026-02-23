@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import '../services/battery_service.dart';
 
 class FrostedGlassCard extends StatelessWidget {
   final Widget? child;
@@ -46,8 +47,6 @@ class StatPage extends StatefulWidget {
 }
 
 class _StatPageState extends State<StatPage> {
-  var left_battery = 81;
-  var right_battery = 76;
   var distance = 5.0;
   var status = false;
   var vitesse_moyenne = 11.3;
@@ -58,6 +57,22 @@ class _StatPageState extends State<StatPage> {
   void initState() {
     super.initState();
     status = false;
+    BatteryService.instance.level.addListener(_onBatteryChanged);
+  }
+
+  void _onBatteryChanged() {
+    final hasBattery = BatteryService.instance.level.value != null;
+    if (status != hasBattery) {
+      setState(() {
+        status = hasBattery;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    BatteryService.instance.level.removeListener(_onBatteryChanged);
+    super.dispose();
   }
 
   @override
@@ -94,11 +109,10 @@ class _StatPageState extends State<StatPage> {
                       height: 150,
                       child: Stack(
                         children: [
-                          // Icône vitesse en haut centré
                           Align(
                             alignment: Alignment.topCenter,
                             child: Padding(
-                              padding: EdgeInsets.only(top: 0),
+                              padding: const EdgeInsets.only(top: 0),
                               child: Icon(
                                 Icons.speed_outlined,
                                 color: Colors.white70,
@@ -106,7 +120,6 @@ class _StatPageState extends State<StatPage> {
                               ),
                             ),
                           ),
-                          // Vitesse actuelle au centre
                           Center(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
@@ -135,7 +148,6 @@ class _StatPageState extends State<StatPage> {
                               ],
                             ),
                           ),
-                          // Vitesse moyenne en bas à gauche
                           Align(
                             alignment: Alignment.bottomLeft,
                             child: Column(
@@ -164,7 +176,6 @@ class _StatPageState extends State<StatPage> {
                               ],
                             ),
                           ),
-                          // Vitesse max en bas à droite
                           Align(
                             alignment: Alignment.bottomRight,
                             child: Column(
@@ -256,25 +267,45 @@ class _StatPageState extends State<StatPage> {
                   children: [
                     const Text('Batterie', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
                     const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Gauche', style: TextStyle(color: Colors.white70)),
-                        Text('$left_battery%', style: const TextStyle(color: Colors.white70)),
-                      ],
+                    ValueListenableBuilder<int?>(
+                      valueListenable: BatteryService.instance.level,
+                      builder: (context, level, _) {
+                        final deviceName = BatteryService.instance.deviceName.value;
+                        final hasValue = level != null && level >= 0 && level <= 100;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (deviceName != null)
+                              Text('Appareil: $deviceName', style: const TextStyle(color: Colors.white70)),
+                            const SizedBox(height: 6),
+                            if (hasValue)
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  SizedBox(
+                                    width: 36,
+                                    child: Text('${level}%', style: const TextStyle(color: Colors.white70)),
+                                  ),
+                                  Expanded(
+                                    child: LinearProgressIndicator(
+                                      value: level / 100,
+                                      backgroundColor: Colors.white24,
+                                      color: Colors.lightGreenAccent,
+                                      minHeight: 10,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else
+                              const Text(
+                                'Aucun niveau de batterie disponible (connecte un appareil avec service 0x180F)',
+                                style: TextStyle(color: Colors.white70),
+                              ),
+                          ],
+                        );
+                      },
                     ),
-                    const SizedBox(height: 8),
-                    LinearProgressIndicator(value: left_battery / 100, backgroundColor: Colors.white24, color: Colors.lightGreenAccent),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Droite', style: TextStyle(color: Colors.white70)),
-                        Text('$right_battery%', style: const TextStyle(color: Colors.white70)),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    LinearProgressIndicator(value: right_battery / 100, backgroundColor: Colors.white24, color: Colors.lightGreenAccent),
                   ],
                 ),
               );
