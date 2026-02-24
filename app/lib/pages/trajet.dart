@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
@@ -113,7 +114,9 @@ class _TrajetPageState extends State<TrajetPage> {
         'key=$apiKey'
       );
 
-      print('URL de requête : $url'); // Debug
+      if (kDebugMode) {
+        print('URL de requête : $url');
+      }
 
       final response = await http.get(url).timeout(
         const Duration(seconds: 10),
@@ -122,8 +125,9 @@ class _TrajetPageState extends State<TrajetPage> {
         },
       );
 
-      print('Status code : ${response.statusCode}'); // Debug
-      print('Response body : ${response.body}'); // Debug
+      if (kDebugMode) {
+        print('Status code : ${response.statusCode}');
+      }
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -186,8 +190,26 @@ class _TrajetPageState extends State<TrajetPage> {
           });
         }
       } else {
+        String errorMessage = 'Erreur serveur (${response.statusCode}).';
+
+        try {
+          final data = json.decode(response.body);
+          final apiStatus = data['status'];
+          final apiError = data['error_message'];
+
+          if (apiStatus != null) {
+            errorMessage = 'Erreur API Directions : $apiStatus';
+          }
+
+          if (apiError != null && apiError.toString().isNotEmpty) {
+            errorMessage = '$errorMessage\n$apiError';
+          }
+        } catch (_) {
+          errorMessage = 'Erreur serveur (${response.statusCode}). Merci de réessayer.';
+        }
+
         setState(() {
-          _errorMessage = 'Erreur serveur (${response.statusCode})\n${response.body}';
+          _errorMessage = errorMessage;
           _isLoading = false;
         });
       }
