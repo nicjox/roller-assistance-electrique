@@ -6,6 +6,8 @@ stages:
 
 static_analysis:
   stage: check
+  before_script:
+    - cd app
   script:
     - flutter pub get
     - flutter analyse
@@ -13,13 +15,16 @@ static_analysis:
 
 build_android:
   stage: build
+  before_script:
+    - cd app
   script:
     - flutter pub get
     - flutter build apk --release
+    - cd ..
+    - mkdir -p APK
+    - mv app/build/app/outputs/flutter-apk/app-release.apk ./APK/app-release-$CI_COMMIT_REF_NAME.apk
   artifacts:
     name: "APK_release_$CI_COMMIT_REF_NAME"
     paths:
-      - ./APK/app-release.apk
+      - APK/
     expire_in: 1 week
-  only:
-    - main
