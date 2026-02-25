@@ -1,0 +1,25 @@
+image: ghcr.io/cirruslabs/flutter:stable
+
+stages:
+  - check
+  - build
+
+static_analysis:
+  stage: check
+  script:
+    - flutter pub get
+    - flutter analyse
+  allow_failure: false
+
+build_android:
+  stage: build
+  script:
+    - flutter pub get
+    - flutter build apk --release
+  artifacts:
+    name: "APK_release_$CI_COMMIT_REF_NAME"
+    paths:
+      - ./APK/app-release.apk
+    expire_in: 1 week
+  only:
+    - main
