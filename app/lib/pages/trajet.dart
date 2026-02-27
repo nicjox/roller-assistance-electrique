@@ -1,8 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'dart:convert';
+import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
+import '../config/app_background.dart';
 
 class FrostedGlassCard extends StatelessWidget {
   final Widget? child;
@@ -60,6 +61,9 @@ class _TrajetPageState extends State<TrajetPage> {
   final TextEditingController _originController = TextEditingController();
   final TextEditingController _destinationController = TextEditingController();
   bool _isLoading = false;
+  bool _isLocatingPosition = false;
+  bool _originUsesCurrentLocation = false;
+  String? _originCoordinates;
   String? _errorMessage;
   String? _mapUrl;
   double _estimatedBatteryUsage = 0.0;
@@ -72,6 +76,9 @@ class _TrajetPageState extends State<TrajetPage> {
   void initState() {
     super.initState();
     status = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _useCurrentLocationAsOrigin(showErrors: false, force: false);
+    });
   }
 
   @override
@@ -91,10 +98,13 @@ class _TrajetPageState extends State<TrajetPage> {
       _duration = null;
     });
 
-    final origin = _originController.text.trim();
+    final originInput = _originController.text.trim();
+    final origin = _originUsesCurrentLocation && _originCoordinates != null
+        ? _originCoordinates!
+        : originInput;
     final destination = _destinationController.text.trim();
 
-    if (origin.isEmpty || destination.isEmpty) {
+    if (originInput.isEmpty || destination.isEmpty) {
       setState(() {
         _errorMessage = 'Veuillez remplir les deux champs';
         _isLoading = false;
@@ -114,9 +124,7 @@ class _TrajetPageState extends State<TrajetPage> {
         'key=$apiKey'
       );
 
-      if (kDebugMode) {
-        print('URL de requête : $url');
-      }
+      print('URL de requête : $url'); // Debug
 
       final response = await http.get(url).timeout(
         const Duration(seconds: 10),
@@ -125,9 +133,8 @@ class _TrajetPageState extends State<TrajetPage> {
         },
       );
 
-      if (kDebugMode) {
-        print('Status code : ${response.statusCode}');
-      }
+      print('Status code : ${response.statusCode}'); // Debug
+      print('Response body : ${response.body}'); // Debug
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -190,26 +197,8 @@ class _TrajetPageState extends State<TrajetPage> {
           });
         }
       } else {
-        String errorMessage = 'Erreur serveur (${response.statusCode}).';
-
-        try {
-          final data = json.decode(response.body);
-          final apiStatus = data['status'];
-          final apiError = data['error_message'];
-
-          if (apiStatus != null) {
-            errorMessage = 'Erreur API Directions : $apiStatus';
-          }
-
-          if (apiError != null && apiError.toString().isNotEmpty) {
-            errorMessage = '$errorMessage\n$apiError';
-          }
-        } catch (_) {
-          errorMessage = 'Erreur serveur (${response.statusCode}). Merci de réessayer.';
-        }
-
         setState(() {
-          _errorMessage = errorMessage;
+          _errorMessage = 'Erreur serveur (${response.statusCode})\n${response.body}';
           _isLoading = false;
         });
       }
@@ -233,24 +222,72 @@ class _TrajetPageState extends State<TrajetPage> {
     }
   }
 
+  Future<void> _useCurrentLocationAsOrigin({bool showErrors = true, bool force = true}) async {
+    if (!force && _originController.text.trim().isNotEmpty) {
+      return;
+    }
+
+    setState(() {
+      _isLocatingPosition = true;
+      if (showErrors) {
+        _errorMessage = null;
+      }
+    });
+
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        setState(() {
+          if (showErrors) {
+            _errorMessage = 'La localisation est désactivée. Activez le GPS pour utiliser votre position actuelle.';
+          }
+          _isLocatingPosition = false;
+        });
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        setState(() {
+          if (showErrors) {
+            _errorMessage = 'Permission de localisation refusée. Autorisez-la dans les réglages.';
+          }
+          _isLocatingPosition = false;
+        });
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      final origin = '${position.latitude},${position.longitude}';
+      setState(() {
+        _originCoordinates = origin;
+        _originUsesCurrentLocation = true;
+        _originController.text = 'Ma position';
+        _isLocatingPosition = false;
+      });
+    } catch (e) {
+      setState(() {
+        if (showErrors) {
+          _errorMessage = 'Impossible de récupérer votre position actuelle: $e';
+        }
+        _isLocatingPosition = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Color.fromARGB(255, 2, 1, 3),
-            Color.fromARGB(255, 52, 34, 126),
-            Color.fromARGB(255, 12, 7, 16),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      width: double.infinity,
-      height: double.infinity,
+    return AppGradientBackground(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -270,11 +307,33 @@ class _TrajetPageState extends State<TrajetPage> {
                   const SizedBox(height: 20),
                   TextField(
                     controller: _originController,
+                    onChanged: (value) {
+                      if (value.trim() != 'Ma position' && _originUsesCurrentLocation) {
+                        setState(() {
+                          _originUsesCurrentLocation = false;
+                          _originCoordinates = null;
+                        });
+                      }
+                    },
                     style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
                       labelText: 'Départ',
                       labelStyle: const TextStyle(color: Colors.white70),
                       prefixIcon: const Icon(Icons.my_location, color: Colors.white70),
+                      suffixIcon: _isLocatingPosition
+                          ? const Padding(
+                              padding: EdgeInsets.all(14),
+                              child: SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            )
+                          : IconButton(
+                              tooltip: 'Utiliser la position actuelle',
+                              onPressed: () => _useCurrentLocationAsOrigin(showErrors: true, force: true),
+                              icon: const Icon(Icons.gps_fixed, color: Colors.white70, size: 20),
+                            ),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.1),
                       border: OutlineInputBorder(
