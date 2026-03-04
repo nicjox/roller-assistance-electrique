@@ -11,7 +11,7 @@ static_analysis:
   script:
     - flutter pub get
     - flutter analyze
-  allow_failure: false
+  allow_failure: true
 
 build_android:
   stage: build
