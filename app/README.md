@@ -58,9 +58,13 @@ La page SAV permet de contacter l'équipe en cas de problème avec les rollers, 
 
 On retrouve aussi une FAQ pour des problèmes fréquents.
 
-## Test de l'application
+## Test et déploiement de l'application
+
+### Tests unitaires et tests d'intégrations
 
 ### Pipeline CI/CD
 
+Nous avons choisi de créer un APK pour déployer notre application.
 
-### Tests unitaires et tests d'intégrations
+Cependant, il fallait rendre la création de l'APK automatique à chaque nouvelle version de l'app, donc nous avons fait une pipeline CI/CD.
+Elle possède un job deploy qui crée l'apk dans un dossier apk et un autre job qui analyse le code après chaque push pour vérifier si il y a une erreur.
