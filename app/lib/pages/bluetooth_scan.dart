@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../config/app_background.dart';
 import '../services/battery_service.dart';
 
 class BluetoothScanPage extends StatefulWidget {
@@ -218,16 +219,18 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: const Color.fromARGB(255, 16, 23, 44),
         foregroundColor: Colors.white,
         title: const Text('Appareillage Bluetooth'),
         centerTitle: true,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
+      body: AppGradientBackground(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
             // Section appareil connecté
             if (connectedDevice != null)
               Container(
@@ -444,7 +447,8 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
                       },
                     ),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
