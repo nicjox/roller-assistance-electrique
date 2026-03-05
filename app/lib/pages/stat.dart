@@ -28,8 +28,20 @@ class FrostedGlassCard extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color.fromARGB(135, 47, 56, 78).withValues(alpha: backgroundOpacity),
-            border: Border.all(color: const Color.fromARGB(255, 107, 106, 119).withValues(alpha: 0.3)),
+            color: const Color.fromARGB(
+              135,
+              47,
+              56,
+              78,
+            ).withValues(alpha: backgroundOpacity),
+            border: Border.all(
+              color: const Color.fromARGB(
+                255,
+                107,
+                106,
+                119,
+              ).withValues(alpha: 0.3),
+            ),
             borderRadius: BorderRadius.circular(borderRadius),
           ),
           padding: padding,
@@ -49,8 +61,8 @@ class StatPage extends StatefulWidget {
 
 class _StatPageState extends State<StatPage> {
   var distance = 5.0;
-  var vitesse_moyenne = 11.3;
-  var vitesse_maximale = 15.8;
+  var vitesseMoyenne = 11.3;
+  var vitesseMaximale = 15.8;
   var vitesseActuelle = 12.0;
 
   @override
@@ -72,8 +84,8 @@ class _StatPageState extends State<StatPage> {
                     const SizedBox(height: 12),
                     SpeedGauge(
                       speed: vitesseActuelle,
-                      averageSpeed: vitesse_moyenne,
-                      maxSpeed: vitesse_maximale,
+                      averageSpeed: vitesseMoyenne,
+                      maxSpeed: vitesseMaximale,
                     ),
                   ],
                 ),
@@ -83,7 +95,14 @@ class _StatPageState extends State<StatPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Distance', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+                    const Text(
+                      'Distance',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -119,31 +138,51 @@ class _StatPageState extends State<StatPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Batterie', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+                    const Text(
+                      'Batterie',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     ValueListenableBuilder<int?>(
                       valueListenable: BatteryService.instance.level,
                       builder: (context, level, _) {
-                        final deviceName = BatteryService.instance.deviceName.value;
-                        final hasValue = level != null && level >= 0 && level <= 100;
+                        final deviceName =
+                            BatteryService.instance.deviceName.value;
+                        final hasValue =
+                            level != null && level >= 0 && level <= 100;
                         final leftLevel = hasValue ? level : 81;
                         final rightLevel = hasValue ? level : 76;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (deviceName != null)
-                              Text('Appareil: $deviceName', style: const TextStyle(color: Colors.white70)),
+                              Text(
+                                'Appareil: $deviceName',
+                                style: const TextStyle(color: Colors.white70),
+                              ),
                             const SizedBox(height: 6),
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 const SizedBox(
                                   width: 62,
-                                  child: Text('Gauche', style: TextStyle(color: Colors.white70)),
+                                  child: Text(
+                                    'Gauche',
+                                    style: TextStyle(color: Colors.white70),
+                                  ),
                                 ),
                                 SizedBox(
                                   width: 38,
-                                  child: Text('${leftLevel}%', style: const TextStyle(color: Colors.white70)),
+                                  child: Text(
+                                    '$leftLevel%',
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                    ),
+                                  ),
                                 ),
                                 Expanded(
                                   child: LinearProgressIndicator(
@@ -162,11 +201,19 @@ class _StatPageState extends State<StatPage> {
                               children: [
                                 const SizedBox(
                                   width: 62,
-                                  child: Text('Droite', style: TextStyle(color: Colors.white70)),
+                                  child: Text(
+                                    'Droite',
+                                    style: TextStyle(color: Colors.white70),
+                                  ),
                                 ),
                                 SizedBox(
                                   width: 38,
-                                  child: Text('${rightLevel}%', style: const TextStyle(color: Colors.white70)),
+                                  child: Text(
+                                    '$rightLevel%',
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                    ),
+                                  ),
                                 ),
                                 Expanded(
                                   child: LinearProgressIndicator(
@@ -184,7 +231,10 @@ class _StatPageState extends State<StatPage> {
                                 padding: EdgeInsets.only(top: 10),
                                 child: Text(
                                   'Valeurs simulées en attente de connexion BLE',
-                                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
                           ],
@@ -343,8 +393,17 @@ class _SpeedGaugePainter extends CustomPainter {
     canvas.drawArc(arcRect, startAngle, sweepAngle, false, backgroundPaint);
 
     final clampedSpeed = speed.clamp(minSpeed, maxSpeed);
-    final progress = ((clampedSpeed - minSpeed) / (maxSpeed - minSpeed)).clamp(0.0, 1.0);
-    canvas.drawArc(arcRect, startAngle, sweepAngle * progress, false, progressPaint);
+    final progress = ((clampedSpeed - minSpeed) / (maxSpeed - minSpeed)).clamp(
+      0.0,
+      1.0,
+    );
+    canvas.drawArc(
+      arcRect,
+      startAngle,
+      sweepAngle * progress,
+      false,
+      progressPaint,
+    );
   }
 
   @override

@@ -60,6 +60,22 @@ On retrouve aussi une FAQ pour des problèmes fréquents.
 
 ## Test et déploiement de l'application
 
+## Configuration de la clé Google Maps
+
+La clé Google Maps n'est plus stockée en dur dans le code. Elle doit être fournie au lancement via `--dart-define`.
+
+Exemple de lancement:
+
+```bash
+flutter run --dart-define=GOOGLE_MAPS_API_KEY=votre_cle_google_maps
+```
+
+Exemple de build APK:
+
+```bash
+flutter build apk --dart-define=GOOGLE_MAPS_API_KEY=votre_cle_google_maps
+```
+
 ### Tests unitaires et tests d'intégrations
 
 ### Pipeline CI/CD

@@ -134,22 +134,29 @@ class _TutorielsPageState extends State<TutorielsPage>{
               child: Column(
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _ProgressTab(
-                        'Débutant', 
-                        isSelected: _selectedLevel == 'Débutant',
-                        onTap: () => _changeLevel('Débutant'),
+                      Expanded(
+                        child: _ProgressTab(
+                          'Débutant',
+                          isSelected: _selectedLevel == 'Débutant',
+                          onTap: () => _changeLevel('Débutant'),
+                        ),
                       ),
-                      _ProgressTab(
-                        'Intermédiaire', 
-                        isSelected: _selectedLevel == 'Intermédiaire',
-                        onTap: () => _changeLevel('Intermédiaire'),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _ProgressTab(
+                          'Intermédiaire',
+                          isSelected: _selectedLevel == 'Intermédiaire',
+                          onTap: () => _changeLevel('Intermédiaire'),
+                        ),
                       ),
-                      _ProgressTab(
-                        'Avancé', 
-                        isSelected: _selectedLevel == 'Avancé',
-                        onTap: () => _changeLevel('Avancé'),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _ProgressTab(
+                          'Avancé',
+                          isSelected: _selectedLevel == 'Avancé',
+                          onTap: () => _changeLevel('Avancé'),
+                        ),
                       ),
                     ],
                   ),
@@ -757,7 +764,8 @@ class _ProgressTab extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF667EEA) : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
@@ -767,6 +775,9 @@ class _ProgressTab extends StatelessWidget {
         ),
         child: Text(
           text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: TextStyle(
             color: isSelected ? Colors.white : Colors.white70,
             fontSize: 14,

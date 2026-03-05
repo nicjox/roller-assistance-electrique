@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import '../config/app_background.dart';
+import '../config/api_config.dart';
 
 class FrostedGlassCard extends StatelessWidget {
   final Widget? child;
@@ -29,8 +30,20 @@ class FrostedGlassCard extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color.fromARGB(135, 47, 56, 78).withValues(alpha: backgroundOpacity),
-            border: Border.all(color: const Color.fromARGB(255, 107, 106, 119).withValues(alpha: 0.3)),
+            color: const Color.fromARGB(
+              135,
+              47,
+              56,
+              78,
+            ).withValues(alpha: backgroundOpacity),
+            border: Border.all(
+              color: const Color.fromARGB(
+                255,
+                107,
+                106,
+                119,
+              ).withValues(alpha: 0.3),
+            ),
             borderRadius: BorderRadius.circular(borderRadius),
           ),
           padding: padding,
@@ -49,14 +62,11 @@ class TrajetPage extends StatefulWidget {
 }
 
 class _TrajetPageState extends State<TrajetPage> {
-  var left_battery = 81;
-  var right_battery = 76;
+  var leftBattery = 81;
+  var rightBattery = 76;
   var distance = 0.0;
   var status = false;
-  var vitesse_moyenne = 11.3;
-  var vitesse_maximale = 15.8;
-  var vitesseActuelle = 12.0;
-  
+
   // Nouveaux champs pour le trajet
   final TextEditingController _originController = TextEditingController();
   final TextEditingController _destinationController = TextEditingController();
@@ -112,60 +122,67 @@ class _TrajetPageState extends State<TrajetPage> {
       return;
     }
 
+    const apiKey = ApiConfig.googleMapsApiKey;
+    if (apiKey.isEmpty) {
+      setState(() {
+        _errorMessage =
+            'Clé Google Maps manquante. Lancez l\'app avec --dart-define=GOOGLE_MAPS_API_KEY=...';
+        _isLoading = false;
+      });
+      return;
+    }
+
     try {
-      // Utilisation de la clé API en dur pour test
-      const apiKey = 'AIzaSyDoMk8Y8Evi7_d4jKX8YE5huYbsK8GlbJg';
-      
       final url = Uri.parse(
         'https://maps.googleapis.com/maps/api/directions/json?'
         'origin=${Uri.encodeComponent(origin)}&'
         'destination=${Uri.encodeComponent(destination)}&'
         'mode=walking&'
-        'key=$apiKey'
+        'key=$apiKey',
       );
 
-      print('URL de requête : $url'); // Debug
-
-      final response = await http.get(url).timeout(
-        const Duration(seconds: 10),
-        onTimeout: () {
-          throw Exception('Délai de connexion dépassé. Vérifiez votre connexion internet.');
-        },
-      );
-
-      print('Status code : ${response.statusCode}'); // Debug
-      print('Response body : ${response.body}'); // Debug
+      final response = await http
+          .get(url)
+          .timeout(
+            const Duration(seconds: 10),
+            onTimeout: () {
+              throw Exception(
+                'Délai de connexion dépassé. Vérifiez votre connexion internet.',
+              );
+            },
+          );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        
+
         if (data['status'] == 'OK' && data['routes'].isNotEmpty) {
           final route = data['routes'][0];
           final leg = route['legs'][0];
-          
+
           // Distance en mètres, convertir en km
           final distanceInMeters = leg['distance']['value'];
           final distanceInKm = distanceInMeters / 1000.0;
-          
+
           // Durée du trajet
           final durationText = leg['duration']['text'];
-          
+
           // Calculer l'estimation de batterie
           final batteryUsage = distanceInKm * batteryConsumptionPerKm;
-          
+
           // Créer l'URL de la carte statique
           final startLat = leg['start_location']['lat'];
           final startLng = leg['start_location']['lng'];
           final endLat = leg['end_location']['lat'];
           final endLng = leg['end_location']['lng'];
-          
-          final mapStaticUrl = 'https://maps.googleapis.com/maps/api/staticmap?'
+
+          final mapStaticUrl =
+              'https://maps.googleapis.com/maps/api/staticmap?'
               'size=600x400&'
               'markers=color:green|label:A|$startLat,$startLng&'
               'markers=color:red|label:B|$endLat,$endLng&'
               'path=color:0x0000ff|weight:5|enc:${route['overview_polyline']['points']}&'
               'key=$apiKey';
-          
+
           setState(() {
             distance = distanceInKm;
             _estimatedBatteryUsage = batteryUsage;
@@ -175,11 +192,13 @@ class _TrajetPageState extends State<TrajetPage> {
           });
         } else {
           final errorStatus = data['status'];
-          String errorMessage = 'Impossible de calculer l\'itinéraire : $errorStatus';
-          
+          String errorMessage =
+              'Impossible de calculer l\'itinéraire : $errorStatus';
+
           // Messages d'erreur plus explicites
           if (errorStatus == 'REQUEST_DENIED') {
-            errorMessage = 'API refusée. Vérifiez que :\n'
+            errorMessage =
+                'API refusée. Vérifiez que :\n'
                 '1. L\'API Directions est activée sur Google Cloud\n'
                 '2. La clé API est correcte\n'
                 '3. Les restrictions de la clé sont configurées';
@@ -190,7 +209,7 @@ class _TrajetPageState extends State<TrajetPage> {
           } else if (errorStatus == 'INVALID_REQUEST') {
             errorMessage = 'Requête invalide. Vérifiez les adresses saisies';
           }
-          
+
           setState(() {
             _errorMessage = errorMessage;
             _isLoading = false;
@@ -198,23 +217,26 @@ class _TrajetPageState extends State<TrajetPage> {
         }
       } else {
         setState(() {
-          _errorMessage = 'Erreur serveur (${response.statusCode})\n${response.body}';
+          _errorMessage =
+              'Erreur serveur (${response.statusCode})\n${response.body}';
           _isLoading = false;
         });
       }
     } catch (e) {
       String errorMsg = 'Erreur : ${e.toString()}';
-      
-      if (e.toString().contains('SocketException') || 
+
+      if (e.toString().contains('SocketException') ||
           e.toString().contains('Failed to fetch')) {
-        errorMsg = 'Erreur de connexion :\n'
+        errorMsg =
+            'Erreur de connexion :\n'
             '1. Vérifiez votre connexion internet\n'
             '2. Vérifiez que l\'émulateur a accès à internet\n'
             '3. Désactivez les proxys/VPN si nécessaire';
       } else if (e.toString().contains('Délai')) {
-        errorMsg = 'Temps de connexion dépassé.\nVérifiez votre connexion internet.';
+        errorMsg =
+            'Temps de connexion dépassé.\nVérifiez votre connexion internet.';
       }
-      
+
       setState(() {
         _errorMessage = errorMsg;
         _isLoading = false;
@@ -222,7 +244,10 @@ class _TrajetPageState extends State<TrajetPage> {
     }
   }
 
-  Future<void> _useCurrentLocationAsOrigin({bool showErrors = true, bool force = true}) async {
+  Future<void> _useCurrentLocationAsOrigin({
+    bool showErrors = true,
+    bool force = true,
+  }) async {
     if (!force && _originController.text.trim().isNotEmpty) {
       return;
     }
@@ -239,7 +264,8 @@ class _TrajetPageState extends State<TrajetPage> {
       if (!serviceEnabled) {
         setState(() {
           if (showErrors) {
-            _errorMessage = 'La localisation est désactivée. Activez le GPS pour utiliser votre position actuelle.';
+            _errorMessage =
+                'La localisation est désactivée. Activez le GPS pour utiliser votre position actuelle.';
           }
           _isLocatingPosition = false;
         });
@@ -255,7 +281,8 @@ class _TrajetPageState extends State<TrajetPage> {
           permission == LocationPermission.deniedForever) {
         setState(() {
           if (showErrors) {
-            _errorMessage = 'Permission de localisation refusée. Autorisez-la dans les réglages.';
+            _errorMessage =
+                'Permission de localisation refusée. Autorisez-la dans les réglages.';
           }
           _isLocatingPosition = false;
         });
@@ -263,7 +290,9 @@ class _TrajetPageState extends State<TrajetPage> {
       }
 
       final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
       );
 
       final origin = '${position.latitude},${position.longitude}';
@@ -308,7 +337,8 @@ class _TrajetPageState extends State<TrajetPage> {
                   TextField(
                     controller: _originController,
                     onChanged: (value) {
-                      if (value.trim() != 'Ma position' && _originUsesCurrentLocation) {
+                      if (value.trim() != 'Ma position' &&
+                          _originUsesCurrentLocation) {
                         setState(() {
                           _originUsesCurrentLocation = false;
                           _originCoordinates = null;
@@ -319,20 +349,32 @@ class _TrajetPageState extends State<TrajetPage> {
                     decoration: InputDecoration(
                       labelText: 'Départ',
                       labelStyle: const TextStyle(color: Colors.white70),
-                      prefixIcon: const Icon(Icons.my_location, color: Colors.white70),
+                      prefixIcon: const Icon(
+                        Icons.my_location,
+                        color: Colors.white70,
+                      ),
                       suffixIcon: _isLocatingPosition
                           ? const Padding(
                               padding: EdgeInsets.all(14),
                               child: SizedBox(
                                 width: 16,
                                 height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               ),
                             )
                           : IconButton(
                               tooltip: 'Utiliser la position actuelle',
-                              onPressed: () => _useCurrentLocationAsOrigin(showErrors: true, force: true),
-                              icon: const Icon(Icons.gps_fixed, color: Colors.white70, size: 20),
+                              onPressed: () => _useCurrentLocationAsOrigin(
+                                showErrors: true,
+                                force: true,
+                              ),
+                              icon: const Icon(
+                                Icons.gps_fixed,
+                                color: Colors.white70,
+                                size: 20,
+                              ),
                             ),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.1),
@@ -349,7 +391,10 @@ class _TrajetPageState extends State<TrajetPage> {
                     decoration: InputDecoration(
                       labelText: 'Destination',
                       labelStyle: const TextStyle(color: Colors.white70),
-                      prefixIcon: const Icon(Icons.location_on, color: Colors.white70),
+                      prefixIcon: const Icon(
+                        Icons.location_on,
+                        color: Colors.white70,
+                      ),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.1),
                       border: OutlineInputBorder(
@@ -414,11 +459,11 @@ class _TrajetPageState extends State<TrajetPage> {
                 ],
               ),
             ),
-            
+
             // Affichage des résultats
             if (distance > 0) ...[
               const SizedBox(height: 16),
-              
+
               // Carte
               if (_mapUrl != null)
                 FrostedGlassCard(
@@ -445,9 +490,10 @@ class _TrajetPageState extends State<TrajetPage> {
                               height: 250,
                               alignment: Alignment.center,
                               child: CircularProgressIndicator(
-                                value: loadingProgress.expectedTotalBytes != null
+                                value:
+                                    loadingProgress.expectedTotalBytes != null
                                     ? loadingProgress.cumulativeBytesLoaded /
-                                        loadingProgress.expectedTotalBytes!
+                                          loadingProgress.expectedTotalBytes!
                                     : null,
                               ),
                             );
@@ -459,7 +505,11 @@ class _TrajetPageState extends State<TrajetPage> {
                               child: const Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.error_outline, color: Colors.red, size: 48),
+                                  Icon(
+                                    Icons.error_outline,
+                                    color: Colors.red,
+                                    size: 48,
+                                  ),
                                   SizedBox(height: 8),
                                   Text(
                                     'Erreur de chargement de la carte',
@@ -474,9 +524,9 @@ class _TrajetPageState extends State<TrajetPage> {
                     ],
                   ),
                 ),
-              
+
               const SizedBox(height: 16),
-              
+
               // Informations du trajet
               FrostedGlassCard(
                 child: Column(
@@ -491,7 +541,7 @@ class _TrajetPageState extends State<TrajetPage> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    
+
                     // Distance
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -530,11 +580,11 @@ class _TrajetPageState extends State<TrajetPage> {
                         ),
                       ],
                     ),
-                    
+
                     const SizedBox(height: 16),
                     const Divider(color: Colors.white24),
                     const SizedBox(height: 16),
-                    
+
                     // Durée
                     if (_duration != null)
                       Row(
@@ -574,13 +624,13 @@ class _TrajetPageState extends State<TrajetPage> {
                           ),
                         ],
                       ),
-                    
+
                     if (_duration != null) ...[
                       const SizedBox(height: 16),
                       const Divider(color: Colors.white24),
                       const SizedBox(height: 16),
                     ],
-                    
+
                     // Estimation batterie
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -619,9 +669,9 @@ class _TrajetPageState extends State<TrajetPage> {
                         ),
                       ],
                     ),
-                    
+
                     const SizedBox(height: 16),
-                    
+
                     // Batterie restante après le trajet
                     Container(
                       padding: const EdgeInsets.all(12),
@@ -636,13 +686,18 @@ class _TrajetPageState extends State<TrajetPage> {
                             children: [
                               const Text(
                                 'Batterie gauche après trajet',
-                                style: TextStyle(color: Colors.white70, fontSize: 14),
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 14,
+                                ),
                               ),
                               Text(
-                                '${(left_battery - _estimatedBatteryUsage).clamp(0, 100).toStringAsFixed(1)}%',
+                                '${(leftBattery - _estimatedBatteryUsage).clamp(0, 100).toStringAsFixed(1)}%',
                                 style: TextStyle(
-                                  color: (left_battery - _estimatedBatteryUsage) > 20 
-                                      ? Colors.green 
+                                  color:
+                                      (leftBattery - _estimatedBatteryUsage) >
+                                          20
+                                      ? Colors.green
                                       : Colors.orange,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
@@ -656,13 +711,18 @@ class _TrajetPageState extends State<TrajetPage> {
                             children: [
                               const Text(
                                 'Batterie droite après trajet',
-                                style: TextStyle(color: Colors.white70, fontSize: 14),
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 14,
+                                ),
                               ),
                               Text(
-                                '${(right_battery - _estimatedBatteryUsage).clamp(0, 100).toStringAsFixed(1)}%',
+                                '${(rightBattery - _estimatedBatteryUsage).clamp(0, 100).toStringAsFixed(1)}%',
                                 style: TextStyle(
-                                  color: (right_battery - _estimatedBatteryUsage) > 20 
-                                      ? Colors.green 
+                                  color:
+                                      (rightBattery - _estimatedBatteryUsage) >
+                                          20
+                                      ? Colors.green
                                       : Colors.orange,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
@@ -676,9 +736,9 @@ class _TrajetPageState extends State<TrajetPage> {
                   ],
                 ),
               ),
-              
+
               const SizedBox(height: 16),
-              
+
               // État actuel des batteries
               FrostedGlassCard(
                 child: Column(
@@ -696,13 +756,22 @@ class _TrajetPageState extends State<TrajetPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Gauche', style: TextStyle(color: Colors.white70)),
-                        Text('$left_battery%', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Gauche',
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                        Text(
+                          '$leftBattery%',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 8),
                     LinearProgressIndicator(
-                      value: left_battery / 100,
+                      value: leftBattery / 100,
                       backgroundColor: Colors.white24,
                       color: Colors.lightGreenAccent,
                       minHeight: 8,
@@ -711,13 +780,22 @@ class _TrajetPageState extends State<TrajetPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Droite', style: TextStyle(color: Colors.white70)),
-                        Text('$right_battery%', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Droite',
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                        Text(
+                          '$rightBattery%',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 8),
                     LinearProgressIndicator(
-                      value: right_battery / 100,
+                      value: rightBattery / 100,
                       backgroundColor: Colors.white24,
                       color: Colors.lightGreenAccent,
                       minHeight: 8,
