@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../config/app_background.dart';
 
 class FrostedGlassCard extends StatelessWidget {
   final Widget? child;
@@ -49,19 +50,9 @@ class _SavPageState extends State<SavPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF2D1B4E),
-              Color(0xFF1A1034),
-            ],
-          ),
-        ),
+      body: AppGradientBackground(
         child: SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,6 +221,7 @@ class _SavPageState extends State<SavPage> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 16),
               ],
             ),
           ),

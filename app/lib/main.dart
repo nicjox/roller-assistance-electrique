@@ -6,6 +6,7 @@ import 'pages/entretien.dart';
 import 'pages/tutoriels.dart';
 import 'pages/sav.dart';
 import 'pages/bluetooth_scan.dart';
+import 'services/battery_service.dart';
 //import 'package:http/http.dart' as http;
 //import 'dart:convert';
 
@@ -65,24 +66,33 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context){
     return Scaffold(
+      extendBody: true,
       //ruban haut
       appBar: AppBar(
         backgroundColor: const Color.fromARGB(255, 16, 23, 44),
         surfaceTintColor: Colors.white,
         foregroundColor: Colors.white,
         centerTitle: true,
-        title: const Text('Smart roller', style: TextStyle(fontSize: 16)),
+        title: ValueListenableBuilder<int?>(
+          valueListenable: BatteryService.instance.level,
+          builder: (context, level, _) {
+            final isConnected = level != null;
+            final statusText = isConnected ? 'Connecté' : 'Déconnecté';
+            final statusColor = isConnected ? Colors.greenAccent.shade400 : Colors.redAccent.shade400;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Smart roller', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                Text(
+                  statusText,
+                  style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 12),
+                ),
+              ],
+            );
+          },
+        ),
         actionsIconTheme: const IconThemeData(color: Colors.white, size: 22),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.home_outlined),
-            tooltip: 'Accueil',
-            onPressed: () {
-              setState(() {
-                _indexPage = 0;
-              });
-            }
-          ),
           IconButton(
             icon: const Icon(Icons.bluetooth),
             tooltip: 'Bluetooth',
@@ -117,23 +127,45 @@ class _MainNavigationState extends State<MainNavigation> {
         ),
       ),
 
-      body: _pages[_indexPage],
+      body: IndexedStack(
+        index: _indexPage,
+        children: _pages,
+      ),
 
       //ruban bas
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: _indexPage,
-        onTap: _onBottomTap,
-        selectedItemColor: const Color.fromARGB(255, 130, 127, 250),
-        unselectedItemColor: Colors.grey,
-        backgroundColor: const Color.fromARGB(255, 16, 23, 44),
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.speed_outlined), label: 'Dashboard'),
-          //BottomNavigationBarItem(icon: Icon(Icons.control_camera_outlined), label: 'Commandes'),
-          BottomNavigationBarItem(icon: Icon(Icons.route_outlined), label: 'Trajet'),
-          BottomNavigationBarItem(icon: Icon(Icons.home_repair_service_outlined), label: 'Entretien'),
-          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Apprentissage'),
-        ],
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black26,
+                blurRadius: 14,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: BottomNavigationBar(
+              type: BottomNavigationBarType.fixed,
+              currentIndex: _indexPage,
+              onTap: _onBottomTap,
+              elevation: 0,
+              selectedItemColor: const Color.fromARGB(255, 130, 127, 250),
+              unselectedItemColor: Colors.grey,
+              backgroundColor: const Color.fromARGB(255, 16, 23, 44),
+              items: const [
+                BottomNavigationBarItem(icon: Icon(Icons.speed_outlined), label: 'Dashboard'),
+                //BottomNavigationBarItem(icon: Icon(Icons.control_camera_outlined), label: 'Commandes'),
+                BottomNavigationBarItem(icon: Icon(Icons.route_outlined), label: 'Trajet'),
+                BottomNavigationBarItem(icon: Icon(Icons.home_repair_service_outlined), label: 'Entretien'),
+                BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Apprentissage'),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
