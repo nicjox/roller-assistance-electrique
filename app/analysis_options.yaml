@@ -1,1 +1,14 @@
 include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    non_constant_identifier_names: false
+    
+    unnecessary_brace_in_string_interps: false
+
+    deprecated_member_use_from_same_package: false
+
+analyzer:
+  exclude:
+    - "build/**"
+    - "**/*.g.dart"
