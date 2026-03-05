@@ -10,7 +10,6 @@ int currentSpeed = 0;
 const int speedStep = 25; 
 const int maxSpeed = 255;
 
-// Anti-rebond (Pour éviter qu'un seul clic n'accélère de 100% d'un coup)
 unsigned long lastActionTime = 0;
 const int debounceDelay = 250;
 
@@ -22,7 +21,7 @@ static BLEUUID charUUID("2a4d");
 
 // GESTION DES MOTEURS
 void updateMotors() {
-  // Sécurités logicielles
+
   if (currentSpeed < 0) currentSpeed = 0;
   if (currentSpeed > maxSpeed) currentSpeed = maxSpeed;
 
@@ -83,7 +82,6 @@ bool connectToRemote() {
     BLERemoteService* pRemoteService = pClient->getService(serviceUUID);
     if (pRemoteService == nullptr) return false;
 
-    // On cherche la caractéristique de notification
     auto* pCharacteristics = pRemoteService->getCharacteristics();
     for (auto& entry : *pCharacteristics) {
         BLERemoteCharacteristic* pChar = entry.second;
@@ -111,14 +109,14 @@ void setup() {
 void loop() {
   // Sécurité en cas de perte de connexion
   if (!connected && currentSpeed > 0) {
-    //currentSpeed = 0;
-    //pdateMotors();
+    currentSpeed = 0;
+    pdateMotors();
   }
   
   // Reconnexion automatique
   if (!connected) {
-    //connectToRemote();
-    //delay(1000);
+    connectToRemote();
+    delay(1000);
   }
   delay(100);
 }

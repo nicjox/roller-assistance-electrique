@@ -67,7 +67,6 @@ class _TrajetPageState extends State<TrajetPage> {
   var distance = 0.0;
   var status = false;
 
-  // Nouveaux champs pour le trajet
   final TextEditingController _originController = TextEditingController();
   final TextEditingController _destinationController = TextEditingController();
   bool _isLoading = false;
@@ -79,7 +78,6 @@ class _TrajetPageState extends State<TrajetPage> {
   double _estimatedBatteryUsage = 0.0;
   String? _duration;
 
-  // Consommation estimée : 1% de batterie par km (moyenne des deux batteries)
   static const double batteryConsumptionPerKm = 1.0;
 
   @override

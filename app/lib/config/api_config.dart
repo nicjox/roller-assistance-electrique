@@ -1,7 +1,6 @@
-/// Configuration API pour l'application Roller Assistance Électrique
+/// Configuration API
 class ApiConfig {
-  /// Clé API Google Maps injectée au build avec:
-  /// flutter run --dart-define=GOOGLE_MAPS_API_KEY=votre_cle
+  /// flutter run --dart-define=GOOGLE_MAPS_API_KEY=la_clé
   static const String googleMapsApiKey = String.fromEnvironment(
     'GOOGLE_MAPS_API_KEY',
     defaultValue: '',

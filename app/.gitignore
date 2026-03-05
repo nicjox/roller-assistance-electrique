@@ -49,6 +49,3 @@ android/local.properties
 android/key.properties
 *.jks
 *.keystore
-
-# Si tu utilises une config locale non versionnée, garde ce pattern
-lib/config/api_config.local.dart

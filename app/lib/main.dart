@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'pages/stat.dart';
-//import 'pages/controle.dart';
 import 'pages/trajet.dart';
 import 'pages/entretien.dart';
 import 'pages/tutoriels.dart';
 import 'pages/sav.dart';
 import 'pages/bluetooth_scan.dart';
 import 'services/battery_service.dart';
-//import 'package:http/http.dart' as http;
-//import 'dart:convert';
 
 void main() {
   runApp(const MyApp());
@@ -49,7 +46,6 @@ class _MainNavigationState extends State<MainNavigation> {
 
   final List<Widget> _pages = const [
     StatPage(),
-    //ControlePage(),
     TrajetPage(),
     EntretienPage(),
     TutorielsPage(),
@@ -170,50 +166,3 @@ class _MainNavigationState extends State<MainNavigation> {
     );
   }
 }
-
-/*
-class CalculPage extends StatefulWidget{
-  const CalculPage({super.key});
-
-  @override
-  State<CalculPage> createState() => _CalculPageState();
-}
-
-class _CalculPageState extends State<CalculPage>{
-  int resultat=0;
-
-  Future<void> faireCalcul() async{
-    final response=await http.post( 
-      Uri.parse('http://10.0.2.2:3000/calcul'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'a': 5, 'b': 7}),
-    );
-
-    if (response.statusCode == 200){
-      final data=jsonDecode(response.body);
-      setState(() {
-        resultat=data['resultat'];
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context){
-    return Scaffold(
-      appBar: AppBar(title: const Text('Calcul avec Node.js')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('Résultat : $resultat', style: const TextStyle(fontSize: 24)),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: faireCalcul,
-              child: const Text('Envoyer au serveur'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}*/

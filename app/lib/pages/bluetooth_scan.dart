@@ -50,7 +50,6 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
   }
 
   Future<bool> _ensurePermissions() async {
-    // Android 12+ : BLUETOOTH_SCAN/CONNECT, plus localisation pour le scan BLE
     final statuses = await [
       Permission.bluetoothScan,
       Permission.bluetoothConnect,
@@ -193,14 +192,12 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
     try {
       final services = await device.discoverServices();
       for (final service in services) {
-        // Standard Battery Service UUID 0x180F
         if (service.uuid.toString().toLowerCase() == '0000180f-0000-1000-8000-00805f9b34fb') {
           for (final characteristic in service.characteristics) {
-            // Battery Level Characteristic UUID 0x2A19
             if (characteristic.uuid.toString().toLowerCase() == '00002a19-0000-1000-8000-00805f9b34fb') {
               final data = await characteristic.read();
               if (data.isNotEmpty) {
-                return data.first; // pourcentage 0-100
+                return data.first;
               }
             }
           }
@@ -213,7 +210,7 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
         );
       }
     }
-    return null; // Non trouvé ou erreur
+    return null;
   }
 
   @override
@@ -231,7 +228,6 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
           padding: const EdgeInsets.all(16.0),
           child: Column(
             children: [
-            // Section appareil connecté
             if (connectedDevice != null)
               Container(
                 padding: const EdgeInsets.all(16),
@@ -473,8 +469,7 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
   }
 
   Map<String, dynamic> _getSignalStrength(int rssi) {
-    // Interpréter la force du signal RSSI
-    // RSSI : -30dBm (excellent) à -100dBm (très faible)
+    // Interpréter la force du signal
     if (rssi >= -50) {
       return {
         'value': 1.0,
