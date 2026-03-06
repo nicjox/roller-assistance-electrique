@@ -12,6 +12,22 @@ Nous avons aussi eu besoin de connecter le microcontroleur de nos rollers (une E
 - Utils
 - 2902
 
+### Configuration de la clé Google Maps
+
+La clé Google Maps n'est plus stockée en dur dans le code. Elle doit être fournie au lancement via `--dart-define`.
+
+Exemple de lancement:
+
+```bash
+flutter run --dart-define=GOOGLE_MAPS_API_KEY=votre_cle_google_maps
+```
+
+Exemple de build APK:
+
+```bash
+flutter build apk --dart-define=GOOGLE_MAPS_API_KEY=votre_cle_google_maps
+```
+
 ## Les différentes pages de l'application
 
 ### Dashboard
@@ -60,23 +76,57 @@ On retrouve aussi une FAQ pour des problèmes fréquents.
 
 ## Test et déploiement de l'application
 
-## Configuration de la clé Google Maps
-
-La clé Google Maps n'est plus stockée en dur dans le code. Elle doit être fournie au lancement via `--dart-define`.
-
-Exemple de lancement:
-
-```bash
-flutter run --dart-define=GOOGLE_MAPS_API_KEY=votre_cle_google_maps
-```
-
-Exemple de build APK:
-
-```bash
-flutter build apk --dart-define=GOOGLE_MAPS_API_KEY=votre_cle_google_maps
-```
-
 ### Tests unitaires et tests d'intégrations
+
+Avant chaque test, l'application est ouverte au préalable.
+
+#### Tests de navigation
+
+Page Dashboard :
+
+1. Passage de la page 'Dashboard' à la page 'Trajet' grâce au bouton en bas de la page
+2. Passage de la page 'Dashboard' à la page 'Entretien' grâce au bouton en bas de la page
+3. Passage de la page 'Dashboard' à la page 'Apprentissage' grâce au bouton en bas de la page
+4. Passage de la page 'Dashboard' à la page 'SAV' grâce au bouton en haut de la page
+5. Passage de la page 'Dashboard' à la page 'BlueTooth' grâce au bouton en haut de la page
+
+Page Trajet :
+
+1. Passage de la page 'Trajet' à la page 'Dashboard' grâce au bouton en bas de la page
+2. Passage de la page 'Trajet' à la page 'Entretien' grâce au bouton en bas de la page
+3. Passage de la page 'Trajet' à la page 'Apprentissage' grâce au bouton en bas de la page
+4. Passage de la page 'Trajet' à la page 'SAV' grâce au bouton en haut de la page
+5. Passage de la page 'Trajet' à la page 'BlueTooth' grâce au bouton en haut de la page
+
+Page Entretien :
+
+1. Passage de la page 'Entretien' à la page 'Trajet' grâce au bouton en bas de la page
+2. Passage de la page 'Entretien' à la page 'Dashboard' grâce au bouton en bas de la page
+3. Passage de la page 'Entretien' à la page 'Apprentissage' grâce au bouton en bas de la page
+4. Passage de la page 'Entretien' à la page 'SAV' grâce au bouton en haut de la page
+5. Passage de la page 'Entretien' à la page 'BlueTooth' grâce au bouton en haut de la page
+
+Page Apprentissage :
+
+1. Passage de la page 'Apprentissage' à la page 'Trajet' grâce au bouton en bas de la page
+2. Passage de la page 'Apprentissage' à la page 'Entretien' grâce au bouton en bas de la page
+3. Passage de la page 'Apprentissage' à la page 'Dashboard' grâce au bouton en bas de la page
+4. Passage de la page 'Apprentissage' à la page 'SAV' grâce au bouton en haut de la page
+5. Passage de la page 'Apprentissage' à la page 'BlueTooth' grâce au bouton en haut de la page
+
+Page SAV :
+
+
+Page BlueTooth :
+
+
+
+
+#### Tests de récupération de données
+
+
+
+####
 
 ### Pipeline CI/CD
 

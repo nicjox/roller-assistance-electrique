@@ -19,7 +19,7 @@ build_android:
     - cd app
   script:
     - flutter pub get
-    - flutter build apk --release
+    - flutter build apk --dart-define=GOOGLE_MAPS_API_KEY=AIzaSyAbjaELWqfGsc9yoRd0JLwXAaZgmd7fiBA
     - cd ..
     - mkdir -p APK
     - mv app/build/app/outputs/flutter-apk/app-release.apk ./APK/app-release-$CI_COMMIT_REF_NAME.apk
