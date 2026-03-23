@@ -2,7 +2,12 @@ image: ghcr.io/cirruslabs/flutter:stable
 
 stages:
   - check
+  - test
   - build
+
+# ──────────────────────────────────────────
+# STAGE : check
+# ──────────────────────────────────────────
 
 static_analysis:
   stage: check
@@ -13,13 +18,60 @@ static_analysis:
     - flutter analyze
   allow_failure: true
 
+# ──────────────────────────────────────────
+# STAGE : test
+# ──────────────────────────────────────────
+
+unit_tests:
+  stage: test
+  before_script:
+    - cd app
+  script:
+    - flutter pub get
+    - flutter test test/unit/ --reporter=expanded --coverage
+  coverage: '/^lines\s*:\s*(\d+\.\d+)%/'
+  artifacts:
+    name: "coverage_$CI_COMMIT_REF_NAME"
+    paths:
+      - app/coverage/
+    expire_in: 1 week
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: app/coverage/cobertura.xml
+
+widget_tests:
+  stage: test
+  before_script:
+    - cd app
+    # Installer lcov pour la couverture et xvfb pour l'affichage virtuel
+    - apt-get update -qq && apt-get install -y -qq lcov xvfb
+  script:
+    - flutter pub get
+    # Les widget tests nécessitent un display virtuel sur Linux
+    - Xvfb :99 -screen 0 1280x720x24 &
+    - export DISPLAY=:99
+    - flutter test test/widget/ --reporter=expanded
+  allow_failure: true
+  artifacts:
+    when: on_failure
+    paths:
+      - app/test/widget/
+    expire_in: 3 days
+
+# ──────────────────────────────────────────
+# STAGE : build
+# ──────────────────────────────────────────
+
 build_android:
   stage: build
   before_script:
     - cd app
   script:
     - flutter pub get
-    - flutter build apk --dart-define=GOOGLE_MAPS_API_KEY=AIzaSyAbjaELWqfGsc9yoRd0JLwXAaZgmd7fiBA
+    # La clé API doit être définie dans GitLab CI/CD → Settings → Variables
+    # Nom de la variable : GOOGLE_MAPS_API_KEY  (masquée, non protégée)
+    - flutter build apk --dart-define=GOOGLE_MAPS_API_KEY=$GOOGLE_MAPS_API_KEY
     - cd ..
     - mkdir -p APK
     - mv app/build/app/outputs/flutter-apk/app-release.apk ./APK/app-release-$CI_COMMIT_REF_NAME.apk
@@ -29,3 +81,6 @@ build_android:
     paths:
       - APK/
     expire_in: 1 week
+  # Ne builder que si les tests unitaires passent
+  needs:
+    - unit_tests
