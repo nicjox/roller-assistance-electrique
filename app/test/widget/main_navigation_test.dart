@@ -44,7 +44,7 @@ void main() {
       await tester.tap(find.text('Trajet'));
       await tester.pump(const Duration(milliseconds: 300));
       // Texte réellement présent dans trajet.dart
-      expect(find.text('État actuel des batteries'), findsOneWidget);
+      expect(find.text('Planifier un trajet'), findsOneWidget);
     });
 
     testWidgets('tap sur "Entretien" affiche la EntretienPage', (tester) async {

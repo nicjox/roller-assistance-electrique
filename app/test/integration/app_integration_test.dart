@@ -21,7 +21,7 @@ void main() {
   // Navigation complète
   // ══════════════════════════════════════════
   group('Navigation complète', () {
-    testWidgets('Stat → Trajet → Entretien → retour Dashboard', (tester) async {
+    testWidgets('Stat → Trajet → Entretien → Apprentissage → retour Dashboard', (tester) async {
       app.main();
       await settle(tester);
 
@@ -29,12 +29,17 @@ void main() {
       await tester.tap(find.text('Trajet'));
       await settle(tester);
       // Texte réellement affiché dans trajet.dart
-      expect(find.text('État actuel des batteries'), findsOneWidget);
+      expect(find.text('Planifier un trajet'), findsOneWidget);
 
       // Aller sur Entretien
       await tester.tap(find.text('Entretien'));
       await settle(tester);
       expect(find.text('Entretien'), findsWidgets);
+
+      // Aller sur Apprentissage
+      await tester.tap(find.text('Apprentissage'));
+      await settle(tester);
+      expect(find.text('Votre progression'), findsOneWidget);
 
       // Revenir sur Dashboard
       await tester.tap(find.text('Dashboard'));
