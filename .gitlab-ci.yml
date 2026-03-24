@@ -16,7 +16,9 @@ static_analysis:
     - cd app
   script:
     - flutter pub get
-    - flutter analyze
+    # On exclut le dossier integration_test/ résiduel (ancien emplacement)
+    # pour éviter les warnings sur du code non utilisé hors du projet principal
+    - flutter analyze --exclude integration_test/
   allow_failure: true
 
 # ──────────────────────────────────────────
@@ -45,14 +47,13 @@ widget_tests:
   stage: test
   before_script:
     - cd app
-    # Installer lcov pour la couverture et xvfb pour l'affichage virtuel
     - apt-get update -qq && apt-get install -y -qq lcov xvfb
   script:
     - flutter pub get
-    # Les widget tests nécessitent un display virtuel sur Linux
     - Xvfb :99 -screen 0 1280x720x24 &
     - export DISPLAY=:99
-    - flutter test test/widget/ --reporter=expanded
+    # --no-pub évite un double pub get inutile
+    - flutter test test/widget/ --reporter=expanded --no-pub
   allow_failure: true
   artifacts:
     when: on_failure
@@ -68,18 +69,14 @@ integration_tests:
   stage: integration
   before_script:
     - cd app
-    # Installer les outils nécessaires au display virtuel et à l'émulateur
     - apt-get update -qq && apt-get install -y -qq xvfb x11-utils libglu1-mesa
-    # Démarrer le display virtuel
     - Xvfb :99 -screen 0 1280x720x24 &
     - export DISPLAY=:99
   script:
     - flutter pub get
-    # Les tests d'intégration Flutter nécessitent un appareil connecté ou un émulateur.
-    # Sur GitLab CI sans émulateur Android disponible, on cible le driver Linux desktop.
-    # Si un émulateur est disponible sur le runner, remplacer "linux" par l'ID de l'émulateur.
     - flutter test test/integration/app_integration_test.dart
       --reporter=expanded
+      --no-pub
       -d linux
   allow_failure: true
   needs:
@@ -107,14 +104,15 @@ build_android:
     - flutter build apk --dart-define=GOOGLE_MAPS_API_KEY=$GOOGLE_MAPS_API_KEY
     - cd ..
     - mkdir -p APK
-    - mv app/build/app/outputs/flutter-apk/app-release.apk ./APK/app-release-$CI_COMMIT_REF_NAME.apk
+    # CI_COMMIT_REF_SLUG remplace les slashes et caractères spéciaux du nom de branche
+    # ex: "bugfix/my-feature" devient "bugfix-my-feature"
+    - mv app/build/app/outputs/flutter-apk/app-release.apk ./APK/app-release-$CI_COMMIT_REF_SLUG.apk
     - ls -R APK/
   artifacts:
-    name: "APK_release_$CI_COMMIT_REF_NAME"
+    name: "APK_release_$CI_COMMIT_REF_SLUG"
     paths:
       - APK/
     expire_in: 1 week
-  # Ne builder que si les tests unitaires et d'intégration passent
   needs:
     - unit_tests
     - integration_tests

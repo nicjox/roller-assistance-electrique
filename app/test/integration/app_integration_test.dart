@@ -4,6 +4,12 @@ import 'package:integration_test/integration_test.dart';
 import 'package:app/main.dart' as app;
 import 'package:app/services/battery_service.dart';
 
+// Même problème que les widget tests : pumpAndSettle() boucle indéfiniment
+// à cause des animations de la SpeedGauge. On pump() une durée fixe.
+Future<void> settle(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 600));
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -17,34 +23,35 @@ void main() {
   group('Navigation complète', () {
     testWidgets('Stat → Trajet → Entretien → retour Dashboard', (tester) async {
       app.main();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       // Aller sur Trajet
       await tester.tap(find.text('Trajet'));
-      await tester.pumpAndSettle();
-      expect(find.text('Itinéraire'), findsOneWidget);
+      await settle(tester);
+      // Texte réellement affiché dans trajet.dart
+      expect(find.text('État actuel des batteries'), findsOneWidget);
 
       // Aller sur Entretien
       await tester.tap(find.text('Entretien'));
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(find.text('Entretien'), findsWidgets);
 
       // Revenir sur Dashboard
       await tester.tap(find.text('Dashboard'));
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(find.text('Batterie'), findsOneWidget);
     });
 
     testWidgets('accès SAV depuis AppBar puis retour', (tester) async {
       app.main();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       await tester.tap(find.byIcon(Icons.support_agent));
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(find.text('Support & Contact'), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(find.text('Smart roller'), findsOneWidget);
     });
   });
@@ -55,54 +62,50 @@ void main() {
   group('Flux BLE vers Dashboard', () {
     testWidgets('connexion BLE → AppBar passe à Connecté', (tester) async {
       app.main();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
-      // Simuler la connexion BLE
       BatteryService.instance.setBattery(percent: 72, name: 'Roller G');
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Connecté'), findsOneWidget);
     });
 
     testWidgets('connexion BLE → batterie affichée sur StatPage', (tester) async {
       app.main();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       BatteryService.instance.setBattery(percent: 72, name: 'Roller Test');
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
 
-      // Le texte "Valeurs simulées" disparaît
       expect(
         find.text('Valeurs simulées en attente de connexion BLE'),
         findsNothing,
       );
-
-      // Le nom de l'appareil est visible
       expect(find.textContaining('Roller Test'), findsOneWidget);
     });
 
     testWidgets('déconnexion BLE → AppBar repasse à Déconnecté', (tester) async {
       app.main();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       BatteryService.instance.setBattery(percent: 72, name: 'Roller G');
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Connecté'), findsOneWidget);
 
       BatteryService.instance.clear();
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Déconnecté'), findsOneWidget);
     });
 
     testWidgets('déconnexion → "Valeurs simulées" réapparaît', (tester) async {
       app.main();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       BatteryService.instance.setBattery(percent: 60);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
 
       BatteryService.instance.clear();
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(
         find.text('Valeurs simulées en attente de connexion BLE'),
@@ -117,14 +120,13 @@ void main() {
   group('TrajetPage - validation des champs', () {
     testWidgets('calculer sans remplir les champs affiche une erreur', (tester) async {
       app.main();
-      await tester.pumpAndSettle();
+      await settle(tester);
 
       await tester.tap(find.text('Trajet'));
-      await tester.pumpAndSettle();
+      await settle(tester);
 
-      // Taper sur le bouton Calculer sans remplir
       await tester.tap(find.text('Calculer l\'itinéraire'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Veuillez remplir les deux champs'), findsOneWidget);
     });
