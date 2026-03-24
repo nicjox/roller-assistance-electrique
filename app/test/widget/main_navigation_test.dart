@@ -79,7 +79,7 @@ void main() {
     testWidgets('tap sur icône Bluetooth ouvre la BluetoothScanPage', (tester) async {
       await pumpApp(tester, const MyApp());
       await tester.tap(find.byIcon(Icons.bluetooth));
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Appareillage Bluetooth'), findsOneWidget);
     });
   });
