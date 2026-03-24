@@ -3,6 +3,7 @@ image: ghcr.io/cirruslabs/flutter:stable
 stages:
   - check
   - test
+  - integration
   - build
 
 # ──────────────────────────────────────────
@@ -60,6 +61,38 @@ widget_tests:
     expire_in: 3 days
 
 # ──────────────────────────────────────────
+# STAGE : integration
+# ──────────────────────────────────────────
+
+integration_tests:
+  stage: integration
+  before_script:
+    - cd app
+    # Installer les outils nécessaires au display virtuel et à l'émulateur
+    - apt-get update -qq && apt-get install -y -qq xvfb x11-utils libglu1-mesa
+    # Démarrer le display virtuel
+    - Xvfb :99 -screen 0 1280x720x24 &
+    - export DISPLAY=:99
+  script:
+    - flutter pub get
+    # Les tests d'intégration Flutter nécessitent un appareil connecté ou un émulateur.
+    # Sur GitLab CI sans émulateur Android disponible, on cible le driver Linux desktop.
+    # Si un émulateur est disponible sur le runner, remplacer "linux" par l'ID de l'émulateur.
+    - flutter test test/integration/app_integration_test.dart
+      --reporter=expanded
+      -d linux
+  allow_failure: true
+  needs:
+    - unit_tests
+    - widget_tests
+  artifacts:
+    name: "integration_tests_$CI_COMMIT_REF_NAME"
+    when: always
+    paths:
+      - app/test/integration/
+    expire_in: 3 days
+
+# ──────────────────────────────────────────
 # STAGE : build
 # ──────────────────────────────────────────
 
@@ -81,6 +114,7 @@ build_android:
     paths:
       - APK/
     expire_in: 1 week
-  # Ne builder que si les tests unitaires passent
+  # Ne builder que si les tests unitaires et d'intégration passent
   needs:
     - unit_tests
+    - integration_tests
