@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../config/app_background.dart';
 import '../services/battery_service.dart';
+import '../services/gyro_service.dart';
 
 class BluetoothScanPage extends StatefulWidget {
   const BluetoothScanPage({super.key});
@@ -18,6 +20,7 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
   BluetoothDevice? connectedDevice;
   String searchFilter = '';
   final TextEditingController _searchController = TextEditingController();
+  StreamSubscription<BluetoothConnectionState>? _connectionStateSubscription;
 
   @override
   void initState() {
@@ -135,6 +138,13 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
       BatteryService.instance.setConnected(
         name: device.platformName.isNotEmpty ? device.platformName : device.remoteId.str,
       );
+      _watchConnection(device);
+      final gyroReady = await GyroService.instance.startForDevice(device);
+      if (!gyroReady && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Caracteristique gyroscope introuvable sur cet appareil BLE.')),
+        );
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Connecté à ${device.platformName}')),
@@ -149,8 +159,25 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
       setState(() {
         connectedDevice = null;
       });
+      await GyroService.instance.stop();
       BatteryService.instance.clear();
+      GyroService.instance.clear();
     }
+  }
+
+  void _watchConnection(BluetoothDevice device) {
+    _connectionStateSubscription?.cancel();
+    _connectionStateSubscription = device.connectionState.listen((state) {
+      if (state == BluetoothConnectionState.disconnected) {
+        if (mounted) {
+          setState(() {
+            connectedDevice = null;
+          });
+        }
+        BatteryService.instance.clear();
+        GyroService.instance.clear();
+      }
+    });
   }
 
   Future<void> _disconnectDevice() async {
@@ -160,7 +187,11 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
         setState(() {
           connectedDevice = null;
         });
+        await _connectionStateSubscription?.cancel();
+        _connectionStateSubscription = null;
+        await GyroService.instance.stop();
         BatteryService.instance.clear();
+        GyroService.instance.clear();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Déconnecté')),
@@ -383,6 +414,7 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
   @override
   void dispose() {
     FlutterBluePlus.stopScan();
+    _connectionStateSubscription?.cancel();
     _searchController.dispose();
     super.dispose();
   }
