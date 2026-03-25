@@ -18,8 +18,6 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
   BluetoothDevice? connectedDevice;
   String searchFilter = '';
   final TextEditingController _searchController = TextEditingController();
-  int? connectedBattery;
-  bool isReadingBattery = false;
 
   @override
   void initState() {
@@ -133,16 +131,8 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
       await device.connect();
       setState(() {
         connectedDevice = device;
-        connectedBattery = null;
-        isReadingBattery = true;
       });
-      final level = await _fetchBatteryLevel(device);
-      setState(() {
-        connectedBattery = level;
-        isReadingBattery = false;
-      });
-      BatteryService.instance.setBattery(
-        percent: level,
+      BatteryService.instance.setConnected(
         name: device.platformName.isNotEmpty ? device.platformName : device.remoteId.str,
       );
       if (mounted) {
@@ -157,7 +147,7 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
         );
       }
       setState(() {
-        isReadingBattery = false;
+        connectedDevice = null;
       });
       BatteryService.instance.clear();
     }
@@ -169,8 +159,6 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
         await connectedDevice!.disconnect();
         setState(() {
           connectedDevice = null;
-          connectedBattery = null;
-          isReadingBattery = false;
         });
         BatteryService.instance.clear();
         if (mounted) {
@@ -186,31 +174,6 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
         }
       }
     }
-  }
-
-  Future<int?> _fetchBatteryLevel(BluetoothDevice device) async {
-    try {
-      final services = await device.discoverServices();
-      for (final service in services) {
-        if (service.uuid.toString().toLowerCase() == '0000180f-0000-1000-8000-00805f9b34fb') {
-          for (final characteristic in service.characteristics) {
-            if (characteristic.uuid.toString().toLowerCase() == '00002a19-0000-1000-8000-00805f9b34fb') {
-              final data = await characteristic.read();
-              if (data.isNotEmpty) {
-                return data.first;
-              }
-            }
-          }
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lecture batterie impossible : $e')),
-        );
-      }
-    }
-    return null;
   }
 
   @override
@@ -244,40 +207,7 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(connectedDevice!.platformName),
-                    const SizedBox(height: 8),
-                    if (isReadingBattery)
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                            SizedBox(width: 8),
-                            Text('Lecture de la batterie...'),
-                          ],
-                        ),
-                      ),
-                    if (!isReadingBattery && connectedBattery != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          'Batterie: $connectedBattery%',
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      )
-                    else if (!isReadingBattery && connectedBattery == null)
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          'Batterie non exposée (service 0x180F absent)',
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                      ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: _disconnectDevice,
                       style: ElevatedButton.styleFrom(

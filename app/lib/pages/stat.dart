@@ -147,19 +147,16 @@ class _StatPageState extends State<StatPage> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    ValueListenableBuilder<int?>(
-                      valueListenable: BatteryService.instance.level,
-                      builder: (context, level, _) {
-                        final deviceName =
-                            BatteryService.instance.deviceName.value;
-                        final hasValue =
-                            level != null && level >= 0 && level <= 100;
-                        final leftLevel = hasValue ? level : 81;
-                        final rightLevel = hasValue ? level : 76;
+                    ValueListenableBuilder<bool>(
+                      valueListenable: BatteryService.instance.isConnected,
+                      builder: (context, isConnected, _) {
+                        final deviceName = BatteryService.instance.deviceName.value;
+                        const leftLevel = 81;
+                        const rightLevel = 76;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (deviceName != null)
+                            if (deviceName != null && isConnected)
                               Text(
                                 'Appareil: $deviceName',
                                 style: const TextStyle(color: Colors.white70),
@@ -226,17 +223,16 @@ class _StatPageState extends State<StatPage> {
                                 ),
                               ],
                             ),
-                            if (!hasValue)
-                              const Padding(
-                                padding: EdgeInsets.only(top: 10),
-                                child: Text(
-                                  'Valeurs simulées en attente de connexion BLE',
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 12,
-                                  ),
+                            const Padding(
+                              padding: EdgeInsets.only(top: 10),
+                              child: Text(
+                                'Valeurs simulées (batteries non connectées actuellement)',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 12,
                                 ),
                               ),
+                            ),
                           ],
                         );
                       },

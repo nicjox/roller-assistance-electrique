@@ -69,10 +69,9 @@ class _MainNavigationState extends State<MainNavigation> {
         surfaceTintColor: Colors.white,
         foregroundColor: Colors.white,
         centerTitle: true,
-        title: ValueListenableBuilder<int?>(
-          valueListenable: BatteryService.instance.level,
-          builder: (context, level, _) {
-            final isConnected = level != null;
+        title: ValueListenableBuilder<bool>(
+          valueListenable: BatteryService.instance.isConnected,
+          builder: (context, isConnected, _) {
             final statusText = isConnected ? 'Connecté' : 'Déconnecté';
             final statusColor = isConnected ? Colors.greenAccent.shade400 : Colors.redAccent.shade400;
             return Column(
