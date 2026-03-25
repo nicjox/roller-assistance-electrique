@@ -10,6 +10,14 @@ Future<void> pumpApp(WidgetTester tester, Widget widget) async {
   await tester.pump(const Duration(milliseconds: 500));
 }
 
+// Les transitions Navigator.push() (slide) nécessitent plusieurs frames pour
+// se terminer. On pompe par petits pas jusqu'à 1 seconde au total.
+Future<void> pumpNavigation(WidgetTester tester) async {
+  for (int i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   setUp(() {
     BatteryService.instance.clear();
@@ -79,7 +87,8 @@ void main() {
     testWidgets('tap sur icône Bluetooth ouvre la BluetoothScanPage', (tester) async {
       await pumpApp(tester, const MyApp());
       await tester.tap(find.byIcon(Icons.bluetooth));
-      await tester.pump(const Duration(milliseconds: 1000));
+      // Navigator.push() déclenche une animation de slide — on pompe par frames
+      await pumpNavigation(tester);
       expect(find.text('Appareillage Bluetooth'), findsOneWidget);
     });
   });

@@ -10,6 +10,14 @@ Future<void> settle(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 600));
 }
 
+// Les transitions Navigator.push() (slide) nécessitent plusieurs frames pour
+// se terminer. On pompe par petits pas jusqu'à 1 seconde au total.
+Future<void> pumpNavigation(WidgetTester tester) async {
+  for (int i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -52,11 +60,12 @@ void main() {
       await settle(tester);
 
       await tester.tap(find.byIcon(Icons.support_agent));
-      await settle(tester);
+      // Navigator.push() déclenche une animation de slide — on pompe par frames
+      await pumpNavigation(tester);
       expect(find.text('Support & Contact'), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
-      await settle(tester);
+      await pumpNavigation(tester);
       expect(find.text('Smart roller'), findsOneWidget);
     });
   });
