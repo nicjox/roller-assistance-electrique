@@ -1,23 +1,23 @@
 import 'package:flutter/foundation.dart';
 
-/// Stocke en mémoire le niveau de batterie du périphérique BLE connecté
+/// Stocke en mémoire l'etat de connexion du peripherique BLE connecte
 class BatteryService {
   BatteryService._();
   static final BatteryService instance = BatteryService._();
 
-  /// Pourcentage 0-100 du périphérique connecté (null si non disponible)
-  final ValueNotifier<int?> level = ValueNotifier<int?>(null);
+  /// Indique si un périphérique BLE est actuellement connecté
+  final ValueNotifier<bool> isConnected = ValueNotifier<bool>(false);
 
   /// Nom (si disponible) du périphérique associé au niveau
   final ValueNotifier<String?> deviceName = ValueNotifier<String?>(null);
 
-  void setBattery({required int? percent, String? name}) {
-    level.value = percent;
+  void setConnected({String? name}) {
+    isConnected.value = true;
     deviceName.value = name;
   }
 
   void clear() {
-    level.value = null;
+    isConnected.value = false;
     deviceName.value = null;
   }
 }
