@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import '../config/app_background.dart';
 import '../services/battery_service.dart';
+import '../services/gyro_service.dart';
 
 class FrostedGlassCard extends StatelessWidget {
   final Widget? child;
@@ -232,6 +233,30 @@ class _StatPageState extends State<StatPage> {
                                   fontSize: 12,
                                 ),
                               ),
+                            ),
+                            const SizedBox(height: 10),
+                            ValueListenableBuilder<GyroReading?>(
+                              valueListenable: GyroService.instance.reading,
+                              builder: (context, reading, _) {
+                                if (reading == null) {
+                                  return const Text(
+                                    'Gyroscope: en attente de donnees BLE',
+                                    style: TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12,
+                                    ),
+                                  );
+                                }
+
+                                return Text(
+                                  'Gyroscope X:${reading.x.toStringAsFixed(2)}  Y:${reading.y.toStringAsFixed(2)}  Z:${reading.z.toStringAsFixed(2)}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                );
+                              },
                             ),
                           ],
                         );
