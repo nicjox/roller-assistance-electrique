@@ -23,6 +23,9 @@ class GyroService {
   StreamSubscription<List<int>>? _gyroSubscription;
   StreamSubscription<BluetoothConnectionState>? _connectionStateSubscription;
   BluetoothCharacteristic? _txCharacteristic;
+  BluetoothDevice? _connectedDevice;
+
+  BluetoothDevice? get connectedDevice => _connectedDevice;
 
   void setReading({required double x, required double y, required double z}) {
     reading.value = GyroReading(x: x, y: y, z: z);
@@ -34,6 +37,7 @@ class GyroService {
 
   Future<bool> startForDevice(BluetoothDevice device) async {
     await stop();
+    _connectedDevice = device;
     _watchConnection(device);
 
     final services = await device.discoverServices();
@@ -107,5 +111,6 @@ class GyroService {
     await _connectionStateSubscription?.cancel();
     _connectionStateSubscription = null;
     _txCharacteristic = null;
+    _connectedDevice = null;
   }
 }

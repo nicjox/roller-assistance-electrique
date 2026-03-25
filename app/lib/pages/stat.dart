@@ -151,17 +151,11 @@ class _StatPageState extends State<StatPage> {
                     ValueListenableBuilder<bool>(
                       valueListenable: BatteryService.instance.isConnected,
                       builder: (context, isConnected, _) {
-                        final deviceName = BatteryService.instance.deviceName.value;
                         const leftLevel = 81;
                         const rightLevel = 76;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (deviceName != null && isConnected)
-                              Text(
-                                'Appareil: $deviceName',
-                                style: const TextStyle(color: Colors.white70),
-                              ),
                             const SizedBox(height: 6),
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
@@ -223,16 +217,6 @@ class _StatPageState extends State<StatPage> {
                                   ),
                                 ),
                               ],
-                            ),
-                            const Padding(
-                              padding: EdgeInsets.only(top: 10),
-                              child: Text(
-                                'Valeurs simulées (batteries non connectées actuellement)',
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 12,
-                                ),
-                              ),
                             ),
                             const SizedBox(height: 10),
                             ValueListenableBuilder<GyroReading?>(
