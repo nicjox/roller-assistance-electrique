@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:ui';
 import 'pages/stat.dart';
 import 'pages/trajet.dart';
 import 'pages/entretien.dart';
@@ -129,7 +130,7 @@ class _MainNavigationState extends State<MainNavigation> {
 
       //ruban bas
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
@@ -143,21 +144,34 @@ class _MainNavigationState extends State<MainNavigation> {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),
-            child: BottomNavigationBar(
-              type: BottomNavigationBarType.fixed,
-              currentIndex: _indexPage,
-              onTap: _onBottomTap,
-              elevation: 0,
-              selectedItemColor: const Color.fromARGB(255, 130, 127, 250),
-              unselectedItemColor: Colors.grey,
-              backgroundColor: const Color.fromARGB(255, 16, 23, 44),
-              items: const [
-                BottomNavigationBarItem(icon: Icon(Icons.speed_outlined), label: 'Dashboard'),
-                //BottomNavigationBarItem(icon: Icon(Icons.control_camera_outlined), label: 'Commandes'),
-                BottomNavigationBarItem(icon: Icon(Icons.route_outlined), label: 'Trajet'),
-                BottomNavigationBarItem(icon: Icon(Icons.home_repair_service_outlined), label: 'Entretien'),
-                BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Apprentissage'),
-              ],
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+                ),
+                child: BottomNavigationBar(
+                  type: BottomNavigationBarType.fixed,
+                  currentIndex: _indexPage,
+                  onTap: _onBottomTap,
+                  elevation: 0,
+                  iconSize: 21,
+                  selectedFontSize: 11,
+                  unselectedFontSize: 11,
+                  selectedItemColor: Colors.white,
+                  unselectedItemColor: Colors.white70,
+                  backgroundColor: Colors.transparent,
+                  items: const [
+                    BottomNavigationBarItem(icon: Icon(Icons.speed_outlined), label: 'Dashboard'),
+                    //BottomNavigationBarItem(icon: Icon(Icons.control_camera_outlined), label: 'Commandes'),
+                    BottomNavigationBarItem(icon: Icon(Icons.route_outlined), label: 'Trajet'),
+                    BottomNavigationBarItem(icon: Icon(Icons.home_repair_service_outlined), label: 'Entretien'),
+                    BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Apprentissage'),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

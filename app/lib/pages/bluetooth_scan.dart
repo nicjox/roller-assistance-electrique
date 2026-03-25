@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'dart:ui';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../config/app_background.dart';
@@ -15,6 +16,8 @@ class BluetoothScanPage extends StatefulWidget {
 
 class _BluetoothScanPageState extends State<BluetoothScanPage> {
   final FlutterBluePlus flutterBlue = FlutterBluePlus();
+  static const String _friendlyDeviceName = 'Smart rollers';
+
   List<ScanResult> scanResults = [];
   bool isScanning = false;
   BluetoothDevice? connectedDevice;
@@ -26,6 +29,33 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
   void initState() {
     super.initState();
     _initBluetooth();
+    _restoreExistingConnection();
+  }
+
+  Future<void> _restoreExistingConnection() async {
+    final device = GyroService.instance.connectedDevice;
+    if (device == null) {
+      return;
+    }
+
+    final state = await device.connectionState.first;
+    if (state != BluetoothConnectionState.connected) {
+      BatteryService.instance.clear();
+      GyroService.instance.clear();
+      return;
+    }
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      connectedDevice = device;
+    });
+    BatteryService.instance.setConnected(
+      name: _friendlyDeviceName,
+    );
+    _watchConnection(device);
   }
 
   Future<void> _initBluetooth() async {
@@ -136,7 +166,7 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
         connectedDevice = device;
       });
       BatteryService.instance.setConnected(
-        name: device.platformName.isNotEmpty ? device.platformName : device.remoteId.str,
+        name: _friendlyDeviceName,
       );
       _watchConnection(device);
       final gyroReady = await GyroService.instance.startForDevice(device);
@@ -147,7 +177,7 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Connecté à ${device.platformName}')),
+          const SnackBar(content: Text('Connecté à Smart rollers')),
         );
       }
     } catch (e) {
@@ -224,30 +254,48 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
             children: [
             if (connectedDevice != null)
               Container(
-                padding: const EdgeInsets.all(16),
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                 decoration: BoxDecoration(
-                  color: Colors.green.withValues(alpha: 0.1),
-                  border: Border.all(color: Colors.green),
-                  borderRadius: BorderRadius.circular(8),
+                  color: Colors.white.withValues(alpha: 0.12),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Appareil connecté',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                    const Row(
+                      children: [
+                        Icon(Icons.check_circle, color: Colors.lightGreenAccent, size: 20),
+                        SizedBox(width: 8),
+                        Text(
+                          'Appareil connecté',
+                          style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 8),
-                    Text(connectedDevice!.platformName),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
+                    const Text(
+                      _friendlyDeviceName,
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
                       onPressed: _disconnectDevice,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
+                      icon: const Icon(Icons.link_off, size: 18),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.redAccent,
+                        side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.65)),
+                        backgroundColor: Colors.red.withValues(alpha: 0.08),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                      child: const Text(
+                      label: const Text(
                         'Déconnecter',
-                        style: TextStyle(color: Colors.white),
                       ),
+                    ),
                     ),
                   ],
                 ),
@@ -267,21 +315,38 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
               ),
             const SizedBox(height: 24),
             // Bouton de scan
-            ElevatedButton.icon(
-              onPressed: isScanning ? null : _startScan,
-              icon: isScanning
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : const Icon(Icons.bluetooth_searching),
-              label: Text(isScanning ? 'Scan en cours...' : 'Démarrer le scan'),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                backgroundColor: Colors.blue,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+                  ),
+                  child: ElevatedButton.icon(
+                    onPressed: isScanning ? null : _startScan,
+                    icon: isScanning
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.bluetooth_searching),
+                    label: Text(isScanning ? 'Scan en cours...' : 'Démarrer le scan'),
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      shadowColor: Colors.transparent,
+                      foregroundColor: Colors.white,
+                      backgroundColor: Colors.transparent,
+                      disabledForegroundColor: Colors.white70,
+                      disabledBackgroundColor: Colors.transparent,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+                    ),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 24),
@@ -335,69 +400,43 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
                       itemBuilder: (context, index) {
                         final result = _getFilteredResults()[index];
                         final device = result.device;
-                        final signalStrength = _getSignalStrength(result.rssi);
 
-                        return Card(
+                        return Container(
                           margin: const EdgeInsets.symmetric(vertical: 8),
-                          child: ListTile(
-                            title: Text(
-                              device.platformName.isNotEmpty
-                                  ? device.platformName
-                                  : 'Appareil sans nom',
-                              style: const TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const SizedBox(height: 4),
-                                Text(
-                                  'ID: ${device.remoteId.str}',
-                                  style: const TextStyle(fontSize: 12),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
                                 ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            '${result.rssi} dBm',
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              color: signalStrength['color'] as Color,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          ClipRRect(
-                                            borderRadius: BorderRadius.circular(4),
-                                            child: LinearProgressIndicator(
-                                              value: signalStrength['value'] as double,
-                                              minHeight: 6,
-                                              backgroundColor: Colors.grey[300],
-                                              valueColor: AlwaysStoppedAnimation<Color>(
-                                                signalStrength['color'] as Color,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            signalStrength['label'] as String,
-                                            style: const TextStyle(
-                                              fontSize: 11,
-                                              fontStyle: FontStyle.italic,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
+                                child: ListTile(
+                                  title: Text(
+                                    _friendlyDeviceName,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
                                     ),
-                                  ],
+                                  ),
+                                  subtitle: const Text(
+                                    'Prêt à connecter',
+                                    style: TextStyle(fontSize: 12, color: Colors.white70),
+                                  ),
+                                  trailing: OutlinedButton(
+                                    onPressed: () => _connectToDevice(device),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: Colors.white,
+                                      side: BorderSide(color: Colors.white.withValues(alpha: 0.45)),
+                                      backgroundColor: Colors.white.withValues(alpha: 0.08),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    ),
+                                    child: const Text('Connecter'),
+                                  ),
                                 ),
-                              ],
-                            ),
-                            trailing: ElevatedButton(
-                              onPressed: () => _connectToDevice(device),
-                              child: const Text('Connecter'),
+                              ),
                             ),
                           ),
                         );
@@ -423,7 +462,20 @@ class _BluetoothScanPageState extends State<BluetoothScanPage> {
     // Filtrer par nom et trier par signal (le plus fort en premier)
     return scanResults
         .where((result) {
-          final name = result.device.platformName.toLowerCase();
+          final rawName = result.device.platformName.trim();
+          if (rawName.isEmpty) {
+            return false;
+          }
+
+          final name = rawName.toLowerCase();
+          if (!name.contains('esp32')) {
+            return false;
+          }
+
+          if (searchFilter.isEmpty) {
+            return true;
+          }
+
           return name.contains(searchFilter);
         })
         .toList()
