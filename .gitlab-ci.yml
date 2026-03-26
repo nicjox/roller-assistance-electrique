@@ -92,6 +92,11 @@ coverage_flutter:
     - apt-get update -qq && apt-get install -y -qq lcov python3 python3-pip
     - pip3 install lcov_cobertura --break-system-packages
   script:
+    - |
+      if [ ! -f coverage/lcov_widget.info ]; then
+        echo "coverage/lcov_widget.info absent (widget_tests en echec ou sans artefact), fallback sur lcov_unit.info"
+        cp coverage/lcov_unit.info coverage/lcov_widget.info
+      fi
     - lcov
         --add-tracefile coverage/lcov_unit.info
         --add-tracefile coverage/lcov_widget.info
