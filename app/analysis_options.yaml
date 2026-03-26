@@ -1,14 +1,22 @@
 include: package:flutter_lints/flutter.yaml
 
-linter:
-  rules:
-    non_constant_identifier_names: false
-    
-    unnecessary_brace_in_string_interps: false
-
-    deprecated_member_use_from_same_package: false
-
 analyzer:
   exclude:
-    - "build/**"
-    - "**/*.g.dart"
+    - build/**
+    - lib/generated/**
+
+  errors:
+    unused_import: warning
+    unused_element: warning
+    unused_local_variable: warning
+
+linter:
+  rules:
+    - prefer_const_constructors
+    - prefer_const_literals_to_create_immutables
+    - avoid_print
+    - use_key_in_widget_constructors
+    - prefer_single_quotes
+    - unnecessary_string_interpolations
+    - unnecessary_null_checks
+    - avoid_redundant_argument_values
