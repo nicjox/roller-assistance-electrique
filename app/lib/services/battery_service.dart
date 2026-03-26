@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
 /// Stocke en mémoire l'etat de connexion du peripherique BLE connecte
-/// Stocke en mémoire l'etat de connexion du peripherique BLE connecte
 class BatteryService {
   BatteryService._();
   static final BatteryService instance = BatteryService._();
@@ -31,6 +30,7 @@ class BatteryService {
 
   void clear() {
     isConnected.value = false;
+    level.value = null;
     deviceName.value = null;
   }
 }
