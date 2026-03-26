@@ -16,8 +16,6 @@ static_analysis:
     - cd app
   script:
     - flutter pub get
-    # On exclut le dossier integration_test/ résiduel (ancien emplacement)
-    # pour éviter les warnings sur du code non utilisé hors du projet principal
     - flutter analyze --exclude integration_test/
   allow_failure: true
 
@@ -29,28 +27,22 @@ unit_tests:
   stage: test
   before_script:
     - cd app
-    # lcov pour lire le rapport, lcov_cobertura pour convertir en XML GitLab
     - apt-get update -qq && apt-get install -y -qq lcov python3 python3-pip
     - pip3 install lcov_cobertura --break-system-packages
   script:
     - flutter pub get
-    # 1. Lancer les tests avec generation du rapport lcov
     - flutter test test/unit/ --reporter=expanded --coverage
-    # 2. Afficher le résumé dans les logs (la regex coverage: s'appuie dessus)
     - lcov --summary coverage/lcov.info
-    # 3. Convertir lcov.info en cobertura.xml pour GitLab
     - python3 -m lcov_cobertura coverage/lcov.info --output coverage/cobertura.xml
   coverage: '/^lines\s*:\s*(\d+\.\d+)%/'
   artifacts:
     name: "coverage_$CI_COMMIT_REF_NAME"
-    # Chemins relatifs a la racine du depot (working directory GitLab CI)
     paths:
       - app/coverage/
     expire_in: 1 week
     reports:
       coverage_report:
         coverage_format: cobertura
-        # Chemin relatif a la racine du depot, pas au cd app
         path: app/coverage/cobertura.xml
 
 widget_tests:
@@ -62,7 +54,6 @@ widget_tests:
     - flutter pub get
     - Xvfb :99 -screen 0 1280x720x24 &
     - export DISPLAY=:99
-    # --no-pub évite un double pub get inutile
     - flutter test test/widget/ --reporter=expanded --no-pub
   allow_failure: true
   artifacts:
@@ -70,6 +61,16 @@ widget_tests:
     paths:
       - app/test/widget/
     expire_in: 3 days
+
+test_gyroscope:
+  stage: test
+  image: python:3.12-slim
+  before_script:
+    - cd "Simulation Capteur/test"
+    - pip install -r requirements.txt --quiet
+  script:
+    - pytest test_gyro_data.py -v --tb=short
+  allow_failure: true    
 
 # ──────────────────────────────────────────
 # STAGE : integration
@@ -109,13 +110,9 @@ build_android:
     - cd app
   script:
     - flutter pub get
-    # La clé API doit être définie dans GitLab CI/CD → Settings → Variables
-    # Nom de la variable : GOOGLE_MAPS_API_KEY  (masquée, non protégée)
     - flutter build apk --dart-define=GOOGLE_MAPS_API_KEY=$GOOGLE_MAPS_API_KEY
     - cd ..
     - mkdir -p APK
-    # CI_COMMIT_REF_SLUG remplace les slashes et caractères spéciaux du nom de branche
-    # ex: "bugfix/my-feature" devient "bugfix-my-feature"
     - mv app/build/app/outputs/flutter-apk/app-release.apk ./APK/app-release-$CI_COMMIT_REF_SLUG.apk
     - ls -R APK/
   artifacts:
