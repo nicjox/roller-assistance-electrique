@@ -1,0 +1,43 @@
+image: ghcr.io/cirruslabs/flutter:stable
+
+stages:
+  - check
+  - build
+
+static_analysis:
+  stage: check
+  before_script:
+    - cd app
+  script:
+    - flutter pub get
+    - flutter analyze
+  allow_failure: true
+
+build_android:
+  stage: build
+  before_script:
+    - cd app
+  script:
+    - flutter pub get
+    - flutter build apk --dart-define=GOOGLE_MAPS_API_KEY=AIzaSyAbjaELWqfGsc9yoRd0JLwXAaZgmd7fiBA
+    - cd ..
+    - mkdir -p APK
+    - mv app/build/app/outputs/flutter-apk/app-release.apk ./APK/app-release-$CI_COMMIT_REF_NAME.apk
+    - ls -R APK/
+  artifacts:
+    name: "APK_release_$CI_COMMIT_REF_NAME"
+    paths:
+      - APK/
+    expire_in: 1 week
+
+test_gyroscope:
+  stage: test-embedded
+  image: python:3.9
+  rules:
+    - changes:
+        - "Simulation Capteur/**/*"
+  before_script:
+    - cd "Simulation Capteur"
+    - pip install platformio
+  script:
+    - pio test -e native
