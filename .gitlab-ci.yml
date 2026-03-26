@@ -3,6 +3,7 @@ image: ghcr.io/cirruslabs/flutter:stable
 stages:
   - check
   - test
+  - coverage
   - integration
   - build
 
@@ -16,7 +17,7 @@ static_analysis:
     - cd app
   script:
     - flutter pub get
-    - flutter analyze --exclude integration_test/
+    - flutter analyze
   allow_failure: true
 
 # ──────────────────────────────────────────
@@ -27,23 +28,16 @@ unit_tests:
   stage: test
   before_script:
     - cd app
-    - apt-get update -qq && apt-get install -y -qq lcov python3 python3-pip
-    - pip3 install lcov_cobertura --break-system-packages
+    - apt-get update -qq && apt-get install -y -qq lcov
   script:
     - flutter pub get
     - flutter test test/unit/ --reporter=expanded --coverage
-    - lcov --summary coverage/lcov.info
-    - python3 -m lcov_cobertura coverage/lcov.info --output coverage/cobertura.xml
-  coverage: '/^lines\s*:\s*(\d+\.\d+)%/'
+    - cp coverage/lcov.info coverage/lcov_unit.info
   artifacts:
-    name: "coverage_$CI_COMMIT_REF_NAME"
+    name: "lcov_unit_$CI_COMMIT_REF_SLUG"
     paths:
-      - app/coverage/
-    expire_in: 1 week
-    reports:
-      coverage_report:
-        coverage_format: cobertura
-        path: app/coverage/cobertura.xml
+      - app/coverage/lcov_unit.info
+    expire_in: 1 day
 
 widget_tests:
   stage: test
@@ -54,23 +48,73 @@ widget_tests:
     - flutter pub get
     - Xvfb :99 -screen 0 1280x720x24 &
     - export DISPLAY=:99
-    - flutter test test/widget/ --reporter=expanded --no-pub
+    - flutter test test/widget/ --reporter=expanded --coverage --no-pub
+    - cp coverage/lcov.info coverage/lcov_widget.info
   allow_failure: true
   artifacts:
-    when: on_failure
+    name: "lcov_widget_$CI_COMMIT_REF_SLUG"
+    when: always
     paths:
-      - app/test/widget/
-    expire_in: 3 days
+      - app/coverage/lcov_widget.info
+    expire_in: 1 day
 
 test_gyroscope:
   stage: test
   image: python:3.12-slim
   before_script:
     - cd "Simulation Capteur/test"
-    - pip install -r requirements.txt --quiet
+    - pip install -r requirements.txt pytest-cov --quiet
   script:
     - pytest test_gyro_data.py -v --tb=short
-  allow_failure: true    
+        --cov=..
+        --cov-report=term
+        --cov-report=xml:coverage_python.xml
+  coverage: '/^TOTAL\s+\d+\s+\d+\s+(\d+)%/'
+  allow_failure: true
+  artifacts:
+    name: "coverage_python_$CI_COMMIT_REF_SLUG"
+    paths:
+      - "Simulation Capteur/test/coverage_python.xml"
+    expire_in: 1 week
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: "Simulation Capteur/test/coverage_python.xml"   
+
+# ──────────────────────────────────────────────────────────────────
+# STAGE : coverage — fusion Flutter uniquement
+# ──────────────────────────────────────────────────────────────────
+
+coverage_flutter:
+  stage: coverage
+  before_script:
+    - cd app
+    - apt-get update -qq && apt-get install -y -qq lcov python3 python3-pip
+    - pip3 install lcov_cobertura --break-system-packages
+  script:
+    - lcov
+        --add-tracefile coverage/lcov_unit.info
+        --add-tracefile coverage/lcov_widget.info
+        --output-file coverage/lcov_merged.info
+        --ignore-errors mismatch
+    - lcov --summary coverage/lcov_merged.info
+    - genhtml coverage/lcov_merged.info --output-directory coverage/html --quiet
+    - python3 -m lcov_cobertura coverage/lcov_merged.info --output coverage/cobertura_flutter.xml
+  coverage: '/^lines\s*:\s*(\d+\.\d+)%/'
+  needs:
+    - unit_tests
+    - widget_tests
+  artifacts:
+    name: "coverage_flutter_$CI_COMMIT_REF_SLUG"
+    paths:
+      - app/coverage/lcov_merged.info
+      - app/coverage/cobertura_flutter.xml
+      - app/coverage/html/
+    expire_in: 1 week
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: app/coverage/cobertura_flutter.xml
 
 # ──────────────────────────────────────────
 # STAGE : integration
@@ -121,5 +165,5 @@ build_android:
       - APK/
     expire_in: 1 week
   needs:
-    - unit_tests
+    - coverage_flutter
     - integration_tests
